@@ -1,0 +1,204 @@
+/* Universal WhatsApp Launcher Floating Button & Drawer Styling */
+
+.universal-wa-trigger-btn {
+  position: fixed;
+  bottom: 86px;
+  right: 24px;
+  z-index: 9998;
+  width: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 50%;
+  box-shadow: 0 10px 25px -4px rgba(79, 70, 229, 0.55), 0 4px 12px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+}
+
+.universal-wa-trigger-btn:hover {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 16px 32px -4px rgba(79, 70, 229, 0.7), 0 6px 16px rgba(0, 0, 0, 0.25);
+  background: linear-gradient(135deg, #4338ca, #0284c7);
+}
+
+.universal-wa-trigger-btn:active {
+  transform: translateY(0) scale(0.96);
+}
+
+.wa-icon-glow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wa-unread-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: wa-pulse 2s infinite;
+}
+
+@keyframes wa-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+/* Slide-out Drawer Overlay */
+.universal-wa-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  justify-content: flex-end;
+  animation: wa-fade-in 0.2s ease-out;
+}
+
+@keyframes wa-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.universal-wa-drawer {
+  width: min(880px, 96vw);
+  max-width: 96vw;
+  height: 100vh;
+  background: #ffffff;
+  box-shadow: -10px 0 35px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  animation: wa-slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.25s ease;
+}
+
+.universal-wa-drawer.maximized {
+  width: 96vw;
+  max-width: 1400px;
+  margin: 0 auto;
+  border-radius: 12px;
+  height: 96vh;
+  margin-top: 2vh;
+  margin-bottom: 2vh;
+  margin-right: 2vw;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes wa-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.universal-wa-header {
+  padding: 12px 18px;
+  background: #075e54;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.universal-wa-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.universal-wa-logo {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 2px 4px;
+}
+
+.universal-wa-header-brand h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #ffffff !important;
+}
+
+.universal-wa-header-brand p {
+  margin: 2px 0 0;
+  font-size: 0.72rem;
+  color: #a7f3d0;
+  font-weight: 500;
+}
+
+.universal-wa-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.universal-wa-ctrl-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.universal-wa-ctrl-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.universal-wa-ctrl-btn.close-btn:hover {
+  background: #ef4444;
+}
+
+.universal-wa-body {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 640px) {
+  .universal-wa-trigger-btn {
+    bottom: 74px;
+    right: 16px;
+    width: 46px;
+    height: 46px;
+  }
+  .universal-wa-drawer {
+    width: 100vw;
+  }
+}

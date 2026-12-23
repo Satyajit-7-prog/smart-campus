@@ -1,0 +1,205 @@
+/* ── Timetable Page ── */
+.timetable-page { padding: 0; }
+
+.timetable-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.timetable-kicker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 4px;
+  color: #7c5a1e;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.timetable-header h2 { margin: 0 0 4px; color: #0f172a; font-size: 22px; font-weight: 600; }
+.timetable-caption { margin: 0; color: #78857e; font-size: 11px; }
+
+.timetable-controls { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+
+.timetable-view-toggle {
+  display: flex;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.timetable-view-toggle button {
+  padding: 6px 14px;
+  border: 0;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.timetable-view-toggle button.active { background: #2563eb; color: #fff; }
+.timetable-view-toggle button:not(.active):hover { background: #f8fafc; color: #2563eb; }
+
+.day-selector {
+  display: flex;
+  gap: 4px;
+}
+
+.day-selector button {
+  padding: 5px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.day-selector button:hover {
+  background: #f8fafc;
+  color: #2563eb;
+  border-color: #93c5fd;
+}
+
+.day-selector button.active { border-color: #2563eb; background: #eff6ff; color: #2563eb; font-weight: 600; }
+
+.timetable-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.legend-item {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.legend-theory { background: #e8f0fe; color: #2b5cb5; }
+.legend-lab { background: #fdf3e3; color: #a76f18; }
+.legend-project { background: #eff6ff; color: #2e7d4a; }
+.legend-extra { background: #f5e6ff; color: #7c3aac; }
+.legend-break { background: #f1f5f9; color: #475569; font-weight: 600; }
+
+.timetable-grid-wrap { overflow-x: auto; }
+
+.timetable-grid {
+  display: grid;
+  min-width: 700px;
+  border: 1px solid #dfe6db;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.tg-corner {
+  padding: 10px;
+  background: #f8faf7;
+  border-right: 1px solid #dfe6db;
+  border-bottom: 1px solid #dfe6db;
+}
+
+.tg-day-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-right: 1px solid #e8ede6;
+  border-bottom: 1px solid #dfe6db;
+  background: #f8faf7;
+  color: #4a6356;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.tg-day-header.today { background: #eff6ff; color: #2563eb; }
+
+.today-indicator {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.tg-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-right: 1px solid #dfe6db;
+  border-bottom: 1px solid #edf0eb;
+  background: #fafbf9;
+  color: #88978d;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.tg-cell {
+  min-height: 52px;
+  padding: 6px;
+  border-right: 1px solid #e8ede6;
+  border-bottom: 1px solid #edf0eb;
+}
+
+.tg-empty { background: #fafcf9; }
+
+.tg-filled {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+.tg-filled.type-theory { background: #e8f0fe; border-left: 3px solid #3a6fd8; }
+.tg-filled.type-lab { background: #fdf3e3; border-left: 3px solid #d4830e; }
+.tg-filled.type-project { background: #eff6ff; border-left: 3px solid #29a854; }
+.tg-filled.type-extra { background: #f5e6ff; border-left: 3px solid #8e44ad; }
+.tg-filled.type-break { background: #f5f5f5; display: flex; align-items: center; justify-content: center; }
+
+.tg-break { color: #64748b; font-size: 9.5px; font-weight: 600; font-style: italic; }
+
+.tg-subject { color: #1e3a5f; font-size: 10px; font-weight: 700; line-height: 1.2; }
+.tg-code { font-size: 9px; color: #3b82f6; background: none; padding: 0; font-weight: 600; }
+.tg-room { font-size: 9px; color: #475569; font-weight: 600; }
+.tg-faculty { font-size: 8.5px; color: #475569; margin-top: 1px; font-weight: 500; }
+
+.timetable-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid #fce4b2;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #856404;
+  font-size: 10px;
+}
+
+.timetable-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid #d4aa5a;
+  border-radius: 4px;
+  background: #fff;
+  color: #7a5a1a;
+  cursor: pointer;
+  font-size: 10px;
+  margin-left: auto;
+}

@@ -1,0 +1,3054 @@
+    datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  SUPER_ADMIN
+  MANAGEMENT
+  PRINCIPAL
+  ADMIN
+  HOD
+  FACULTY
+  STUDENT
+  EXAM_CELL
+  ACCOUNTS
+  LIBRARY
+  PLACEMENT
+  SCHOLARSHIP
+  TRANSPORT
+  HOSTEL
+  STAFF
+  WARDEN
+  CANTEEN
+  ADMISSIONS
+  MAINTENANCE
+  NON_TEACHING
+  SECURITY
+  MESS_MANAGER
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum ConversationType {
+  DIRECT
+  GROUP
+}
+
+enum MemberRole {
+  MEMBER
+  ADMIN
+  OWNER
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PENDING_VERIFICATION
+  UNDER_REVIEW
+  CORRECTION_REQUESTED
+  VERIFIED
+  REJECTED
+  SUPERSEDED
+  EXPIRED
+}
+
+enum WorkflowStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+  CORRECTION_REQUESTED
+  ESCALATED
+}
+
+model User {
+  id              String     @id @default(cuid())
+  email           String     @unique
+  identifier      String     @unique
+  passwordHash    String
+  name            String
+  role            Role
+  department      String?
+  designation     String?
+  phone           String?
+  detail          String?
+  campusIdentity  String?    @unique
+  displayName     String?
+  profileImageUrl String?
+  status          AccountStatus? @default(ACTIVE)
+  permissions     String[]   @default([])
+  lastLogin       DateTime?
+  isActive        Boolean    @default(true)
+  activationToken String?    @unique
+  resetToken      String?    @unique
+  tokenExpiresAt  DateTime?
+  isActivated     Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  student                  Student?
+  faculty                  Faculty?
+  hod                     Hod?
+  userRoles               UserRole[]
+  documentRecords         DocumentRecord[] @relation("DocumentOwner")
+  documentVerifierQueues  DocumentRecord[] @relation("DocumentVerifier")
+  uploadedDocumentVersions DocumentVersion[] @relation("DocumentVersionUploader")
+  documentAuditEntries    DocumentAuditEntry[] @relation("DocumentAuditActor")
+  approvalOwnerships      ApprovalWorkflow[] @relation("WorkflowOwner")
+  approvalEvents          ApprovalWorkflowEvent[] @relation("ApprovalActor")
+  ChatSession             ChatSession[]
+  Conversation            Conversation[]
+  ConversationMember      ConversationMember[]
+  DirectPair_DirectPair_userHighIdToUser DirectPair[]         @relation("DirectPair_userHighIdToUser")
+  DirectPair_DirectPair_userLowIdToUser  DirectPair[]         @relation("DirectPair_userLowIdToUser")
+  Message                 Message[]
+  MessageHidden           MessageHidden[]
+  MessageReceipt          MessageReceipt[]
+
+  @@index([identifier])
+  @@index([email])
+}
+
+model DocumentRecord {
+  id                    String            @id @default(cuid())
+  documentId            String            @unique
+  ownerUserId           String
+  ownerUser             User              @relation("DocumentOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  title                 String
+  category              String
+  purpose               String?
+  relatedEntityType     String
+  relatedEntityId       String
+  storageReference      String
+  originalFileName      String
+  version               Int               @default(1)
+  status                DocumentStatus    @default(PENDING_VERIFICATION)
+  currentVerifierId     String?
+  currentVerifier       User?             @relation("DocumentVerifier", fields: [currentVerifierId], references: [id], onDelete: SetNull)
+  reviewerDecision      String?
+  reason               String?
+  decisionAt           DateTime?
+  expiryDate          DateTime?
+  accessPolicy        String            @default("ROLE_BASED")
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  versions            DocumentVersion[]
+  auditEntries        DocumentAuditEntry[]
+  approvalWorkflows   ApprovalWorkflow[]
+
+  @@index([ownerUserId])
+  @@index([status])
+  @@index([category])
+}
+
+model DocumentVersion {
+  id                String          @id @default(cuid())
+  documentId        String
+  document          DocumentRecord  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version           Int
+  fileName          String
+  storageReference  String
+  uploadedByUserId  String
+  uploadedByUser    User            @relation("DocumentVersionUploader", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+  status            DocumentStatus  @default(PENDING_VERIFICATION)
+  reviewerDecision   String?
+  reason            String?
+  createdAt         DateTime        @default(now())
+
+  @@unique([documentId, version])
+  @@index([documentId])
+}
+
+model DocumentAuditEntry {
+  id             String          @id @default(cuid())
+  documentId     String
+  document       DocumentRecord  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  actorUserId    String
+  actorUser      User            @relation("DocumentAuditActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  action         String
+  note           String?
+  previousStatus String?
+  newStatus      String?
+  createdAt      DateTime        @default(now())
+
+  @@index([documentId])
+}
+
+model ApprovalWorkflow {
+  id                    String                 @id @default(cuid())
+  workflowType          String
+  linkedEntityType      String
+  linkedEntityId        String
+  currentStep           String                 @default("SUBMISSION")
+  currentApproverUserId String?
+  currentApproverRole   String?
+  status                WorkflowStatus         @default(PENDING)
+  submissionAt          DateTime               @default(now())
+  decisionAt            DateTime?
+  decision              String?
+  reason               String?
+  threshold            Int                    @default(1)
+  escalationRequired   Boolean               @default(false)
+  dueAt                DateTime?
+  ownerUserId          String
+  ownerUser            User                  @relation("WorkflowOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  documentId           String?
+  document             DocumentRecord?       @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  events               ApprovalWorkflowEvent[]
+
+  @@index([ownerUserId])
+  @@index([status])
+}
+
+model ApprovalWorkflowEvent {
+  id               String           @id @default(cuid())
+  workflowId       String
+  workflow         ApprovalWorkflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  actorUserId      String
+  actorUser        User             @relation("ApprovalActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  action           String
+  note             String?
+  createdAt        DateTime         @default(now())
+
+  @@index([workflowId])
+}
+
+model Student {
+  id                 String             @id @default(cuid())
+  userId             String?            @unique
+  user               User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  studentId          String             @unique
+  rollNumber         String             @unique
+  name               String
+  email              String             @unique
+  personalEmail      String?
+  phone              String?
+  gender             String?            @default("Female")
+  dob                String?            @default("15-03-2005")
+  bloodGroup         String?            @default("O+")
+  category           String?            @default("General")
+  religion           String?            @default("Hindu")
+  department         String             @default("Computer Science & Engineering")
+  deptCode           String             @default("CSE")
+  semester           String             @default("Semester 5")
+  section            String             @default("Section A")
+  academicYear       String             @default("2026-27")
+  status             String             @default("Active")
+  cgpa               Float              @default(8.42)
+  attendance         Int                @default(92)
+  walletBalance      Float              @default(1450.0)
+  hostelName         String?            @default("Sarojini Girls Residence (Block A)")
+  roomNumber         String?            @default("204")
+  bedNumber          String?            @default("Bed 01 (Window Side)")
+  floor              String?            @default("Floor 2")
+  wardenName         String?            @default("Mrs. Nibedita Das")
+  wardenContact      String?            @default("+91 94370 33445")
+  transferConfirmed  Boolean            @default(false)
+  transferCampus     String?
+  transferCity       String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  guardians          Guardian[]
+  addresses          Address[]
+  documents          Document[]
+  marks              AssessmentMark[]
+  attendanceRecords  AttendanceRecord[]
+  biometrics         BiometricLog[]
+  complaints         HostelComplaint[]
+  orders             CanteenOrder[]
+  programmeId        String?
+  programme          Programme?         @relation(fields: [programmeId], references: [id], onDelete: SetNull)
+  enrollments        StudentEnrollment[]
+  internshipCards    InternshipIdCard[]
+  bonafideApplications BonafideApplication[]
+  classNotes         ClassNote[]
+  quizSubmissions    QuizSubmission[]
+
+  @@index([rollNumber])
+  @@index([studentId])
+}
+
+model Guardian {
+  id            String   @id @default(cuid())
+  studentId     String
+  student       Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  name          String
+  relationship  String
+  contactNumber String?
+  email         String?
+}
+
+model Address {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  type        String   @default("Permanent")
+  addressLine String
+  city        String
+  state       String
+  country     String   @default("India")
+  pincode     String
+}
+
+model Document {
+  id              String   @id @default(cuid())
+  studentId       String
+  student         Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  category        String
+  fileName        String
+  fileUrl         String
+  status          String   @default("Verified")
+  verifiedByAdmin Boolean  @default(true)
+  uploadedAt      DateTime @default(now())
+}
+
+model Faculty {
+  id               String   @id @default(cuid())
+  userId           String?  @unique
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  employeeId       String   @unique
+  name             String
+  email            String   @unique
+  phone            String?
+  department       String   @default("Computer Science & Engineering")
+  designation      String   @default("Associate Professor")
+  assignedSubjects String[]
+  assignedSections String[]
+  status           String   @default("Active")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  courseAssignments FacultyAssignment[]
+  availabilities    FacultyAvailability[]
+}
+
+model Hod {
+  id            String   @id @default(cuid())
+  userId        String?  @unique
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  employeeId    String   @unique
+  name          String
+  email         String   @unique
+  phone         String?
+  department    String   @default("Computer Science & Engineering")
+  deptCode      String   @default("CSE")
+  experience    String   @default("18 Years")
+  qualification String   @default("Ph.D in AI & Systems")
+  status        String   @default("Active")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Department {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  name          String
+  hod           String
+  hodEmail      String
+  studentsCount Int      @default(0)
+  facultyCount  Int      @default(0)
+  subjectsCount Int      @default(0)
+  status        String   @default("Active")
+}
+
+model Semester {
+  id            String   @id @default(cuid())
+  number        Int      @unique
+  label         String
+  year          String
+  academicYear  String   @default("2026-27")
+  status        String   @default("Active")
+  subjectsCount Int      @default(6)
+  studentsCount Int      @default(540)
+}
+
+model Section {
+  id                  String   @id @default(cuid())
+  semester            String
+  section             String
+  department          String
+  studentsCount       Int      @default(0)
+  classRepresentative String?
+  room                String?
+  facultyCoordinator  String?
+}
+
+model Subject {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  name            String
+  department      String   @default("CSE")
+  semester        String   @default("Semester 5")
+  credits         Int      @default(4)
+  type            String   @default("Theory + Lab")
+  assignedFaculty String?
+  status          String   @default("Active")
+}
+
+model MarkingScheme {
+  id             String  @id @default(cuid())
+  assessmentType String
+  count          Int
+  maxMarks       Float
+  weightage      Float
+  formula        String
+  status         String  @default("Active")
+}
+
+model AssessmentMark {
+  id             String   @id @default(cuid())
+  studentId      String
+  student        Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  rollNumber     String
+  studentName    String
+  subjectCode    String
+  subjectName    String
+  semester       String   @default("Semester 5")
+  section        String   @default("Section A")
+  modular1       Float    @default(0)
+  modular2       Float    @default(0)
+  quiz1          Float    @default(0)
+  quiz2          Float    @default(0)
+  quiz3          Float    @default(0)
+  quiz4          Float    @default(0)
+  quiz5          Float    @default(0)
+  quiz6          Float    @default(0)
+  assignment1    Float    @default(0)
+  assignment2    Float    @default(0)
+  surpriseTest1  Float    @default(0)
+  surpriseTest2  Float    @default(0)
+  labWork        Float    @default(0)
+  totalMarks     Float    @default(0)
+  finalWeightage Float    @default(0)
+  updatedAt      DateTime @updatedAt
+
+  @@unique([studentId, subjectCode])
+}
+
+model ApprovalQueue {
+  id            String    @id @default(cuid())
+  subjectCode   String
+  subject       String
+  faculty       String
+  semester      String
+  section       String
+  submittedDate String
+  status        String    @default("Pending")
+  hodRemarks    String?
+  reviewedAt    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model AuditLog {
+  id            String   @id @default(cuid())
+  user          String
+  role          String
+  ipAddress     String?
+  status        String?  @default("Success")
+
+  // Existing audit fields used by other modules
+  targetStudent String?
+  subject       String?
+  assessment    String?
+  oldMark       String?
+  newMark       String?
+
+  // General administrative audit fields
+  action        String?
+  target        String?
+  oldValue      String?
+  newValue      String?
+
+  changedAt     String
+  reason        String
+  createdAt     DateTime @default(now())
+
+  @@index([user])
+  @@index([role])
+  @@index([createdAt])
+}
+
+model AttendanceRecord {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subjectCode String
+  subjectName String
+  faculty     String
+  type        String   @default("Theory")
+  held        Int      @default(0)
+  attended    Int      @default(0)
+  percentage  Float    @default(0)
+}
+
+model BiometricLog {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  rollNumber String
+  date       String
+  time       String
+  point      String
+  mode       String
+  direction  String
+  status     String
+}
+
+model FeeStructure {
+  id             String @id @default(cuid())
+  term           String
+  program        String
+  tuitionFee     Float
+  developmentFee Float
+  labLibraryFee  Float
+  examinationFee Float
+  hostelMessFee  Float
+  total          Float
+}
+
+model FeeTransaction {
+  id          String   @id @default(cuid())
+  studentName String
+  rollNumber  String
+  semester    String
+  head        String
+  amount      Float
+  dueAmount   Float?   @default(0)
+  mode        String
+  date        String
+  status      String   @default("Verified")
+  receiptNo   String   @unique
+  createdAt   DateTime @default(now())
+}
+
+model Scholarship {
+  id            String @id @default(cuid())
+  name          String
+  authority     String
+  benefit       String
+  beneficiaries Int
+  status        String @default("Active")
+}
+
+model Hostel {
+  id            String @id @default(cuid())
+  name          String
+  type          String
+  totalFloors   Int
+  totalRooms    Int
+  totalBeds     Int
+  occupiedBeds  Int
+  availableBeds Int
+  warden        String
+  contact       String
+}
+
+model HostelRoom {
+  id         String @id @default(cuid())
+  hostelId   String
+  hostelName String
+  floor      String
+  roomNumber String
+  capacity   Int
+  occupied   Int
+  type       String
+}
+
+model HostelComplaint {
+  id                 String    @id @default(cuid())
+  studentId          String?
+  student            Student?  @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  studentName        String
+  rollNumber         String
+  hostel             String
+  roomNumber         String
+  category           String
+  title              String
+  description        String?   @db.Text
+  location           String?   // Hostel, Classroom, Washroom, Laboratory, Library, etc.
+  predictedCategory  String?   // plumbing, electrical, cleaning, maintenance, internet_it, other
+  confidence         Float?    @default(0.0)
+  needsReview        Boolean   @default(false)
+  reviewReason       String?
+  assignedStaffId    String?
+  assignedStaffName  String?
+  assignedStaffPhone String?
+  assignedStaffRole  String?
+  attachmentUrl      String?   @db.Text
+  assignedAt         DateTime?
+  resolvedAt         DateTime?
+  priority           String    @default("Medium")
+  status             String    @default("Pending") // Pending, Assigned, In Progress, Needs Review, Resolved, Rejected
+  filedDate          String
+  resolutionNotes    String?
+  assignedWardenId    String?
+  assignedWardenName  String?
+  assignedWardenContact String?
+  resolutionDeadline DateTime?
+  isEscalated        Boolean   @default(false)
+  escalatedAt        DateTime?
+  escalationReason   String?
+  workCompletedAt    DateTime?
+  studentVerifiedAt  DateTime?
+  reopenedAt         DateTime?
+  reopenReason       String?   @db.Text
+  reopenAttachmentUrl String?  @db.Text
+  statusHistory      Json?
+  feedbackRating     Int?
+  feedbackText       String?   @db.Text
+  feedbackResolved   Boolean?
+  feedbackAdminComments String? @db.Text
+  feedbackSubmittedAt DateTime?
+  block                 String?
+  floor                 String?
+  preferredTime         String?
+  internalNotes         String?   @db.Text
+  cleaningInstructions  String?   @db.Text
+  rejectionReason       String?
+  resolvedBy            String?
+  studentVerificationResult String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([rollNumber])
+  @@index([category])
+  @@index([status])
+  @@index([assignedStaffId])
+  @@index([assignedWardenName])
+  @@index([isEscalated])
+  @@index([resolutionDeadline])
+}
+
+model HostelVisitor {
+  id                     String    @id @default(cuid())
+  visitorName            String
+  relation               String
+  studentName            String
+  rollNumber             String
+  inTime                 String
+  outTime                String?   @default("Pending Sign-out")
+  passNumber             String    @unique
+  purpose                String
+  phone                  String?
+  idProofNumber          String?
+  badgeNumber            String?
+  verificationCode       String?
+  verificationCodeHash   String?   @map("verification_code_hash")
+  visitDate              String?   @map("visit_date")
+  expectedArrival        String?   @map("expected_arrival")
+  actualEntry            DateTime? @map("actual_entry")
+  actualExit             DateTime? @map("actual_exit")
+  studentId              String?   @map("student_id")
+  status                 String?   @default("Approved") // "Pre-Approved", "Checked In", "Checked Out"
+  preApprovedByStudentId String?
+  registeredByGuardId    String?
+  hostelName             String?
+  gateNumber             String?   @default("Gate 1")
+  checkInTime            DateTime?
+  checkOutTime           DateTime?
+  visitType              String?   @default("PRE_REGISTERED") // "PRE_REGISTERED" or "WALK_IN"
+  hostType               String?   @default("STUDENT") // "STUDENT" or "STAFF"
+  hostUserId             String?
+  hostApprovalStatus     String?   @default("APPROVED") // "PENDING_HOST_APPROVAL", "APPROVED", "REJECTED"
+  hostApprovedAt         DateTime?
+  hostRemarks            String?
+  qrToken                String?
+  createdAt              DateTime  @default(now())
+
+  @@index([rollNumber])
+  @@index([verificationCode])
+  @@index([status])
+}
+
+model CampusGateMovement {
+  id             String    @id @default(cuid())
+  movementCode   String    @unique @default(cuid())
+  eventId        String?   @map("event_id")
+  passId         String    // Reference to gate pass (e.g. GP-2026-1042 or WorkflowRequest.id)
+  studentId      String?   @map("student_id")
+  rollNumber     String
+  studentName    String
+  department     String?
+  hostelName     String?
+  roomNumber     String?
+  direction      String    // "EXIT" or "ENTRY"
+  method         String?   @default("QR") // "QR" or "MANUAL"
+  movementTime   DateTime  @default(now())
+  gateName       String    @default("Main Campus Gate 1")
+  checkpointType String?   @default("MAIN_CAMPUS") // "MAIN_CAMPUS" or "HOSTEL_GATE"
+  identityType   String?   @default("STUDENT") // "STUDENT", "FACULTY", "STAFF", "VISITOR"
+  qrTokenId      String?
+  decisionStatus String?   @default("ENTRY_APPROVED") // "ENTRY_APPROVED", "EXIT_RECORDED", "ACCESS_DENIED", etc.
+  guardId        String    @default("SEC-101")
+  guardName      String    @default("Dillip Kumar Pradhan")
+  status         String    @default("CONFIRMED") // "CONFIRMED" or "PROVISIONAL"
+  isLate         Boolean   @default(false)
+  lateDuration   String?   // e.g. "45 mins late"
+  remarks        String?
+  parentNotified Boolean   @default(true)
+  offlineSyncId  String?   @unique
+  syncedAt       DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([rollNumber])
+  @@index([passId])
+  @@index([direction])
+  @@index([movementTime])
+  @@index([status])
+  @@index([checkpointType])
+  @@map("campus_gate_movements")
+}
+
+model DynamicQrToken {
+  id           String    @id @default(cuid())
+  tokenHash    String    @unique
+  userId       String
+  userRole     String
+  identityType String    // "STUDENT", "FACULTY", "TEACHING_STAFF", "NON_TEACHING_STAFF", "VISITOR"
+  identifier   String?   // rollNumber or employeeId
+  nonce        String
+  issuedAt     DateTime  @default(now())
+  expiresAt    DateTime
+  usedAt       DateTime?
+  isUsed       Boolean   @default(false)
+  gateId       String?
+  createdAt    DateTime  @default(now())
+
+  @@index([tokenHash])
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([isUsed])
+  @@map("dynamic_qr_tokens")
+}
+
+model GateCheckpoint {
+  id                   String    @id @default(cuid())
+  gateCode             String    @unique // e.g. "GATE-01", "GATE-HOSTEL-01"
+  name                 String
+  type                 String    // "MAIN_CAMPUS", "HOSTEL_GATE", "ENGINEERING_BLOCK", "ACADEMIC_BLOCK", "ADMIN_BLOCK", "PERIMETER"
+  assignedGuardId      String?
+  assignedGuardName    String?
+  currentShift         String?   @default("Morning Shift (06:00 - 14:00)")
+  isOnline             Boolean   @default(true)
+  allowsStudent        Boolean   @default(true)
+  allowsFaculty        Boolean   @default(true)
+  allowsStaff          Boolean   @default(true)
+  allowsVisitor        Boolean   @default(true)
+  allowsVehicle        Boolean   @default(false)
+  hardwareStatus       String?   @default("Optical Turnstiles Active")
+  totalMovementsToday  Int       @default(0)
+  createdAt            DateTime  @default(now())
+
+  @@map("gate_checkpoints")
+}
+
+model StudentMovementRequest {
+  id                     String    @id @default(cuid())
+  requestCode            String    @unique // e.g. "SMR-2026-1042"
+  studentId              String
+  studentRoll            String
+  studentName            String
+  department             String?
+  hostelName             String?
+  roomNumber             String?
+  movementType           String    // "ROUTINE_ENTRY", "ROUTINE_EXIT", "DAY_OUT", "LEAVE", "OVERNIGHT_LEAVE", "LATE_RETURN", "EMERGENCY_LEAVE"
+  reason                 String
+  destination            String
+  outDateTime            DateTime
+  expectedInDateTime     DateTime
+  actualOutDateTime      DateTime?
+  actualInDateTime       DateTime?
+  status                 String    @default("PENDING") // "PENDING", "APPROVED", "REJECTED", "EXPIRED", "CANCELLED", "COMPLETED", "OVERDUE"
+  wardenId               String?
+  wardenName             String?
+  wardenRemarks          String?
+  parentApprovalRequired Boolean   @default(false)
+  parentApproved         Boolean   @default(false)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@index([studentRoll])
+  @@index([status])
+  @@index([movementType])
+  @@map("student_movement_requests")
+}
+
+model OverdueReturnRecord {
+  id                 String    @id @default(cuid())
+  movementRequestId  String?
+  studentRoll        String
+  studentName        String
+  hostelName         String?
+  roomNumber         String?
+  destination        String?
+  expectedReturnTime DateTime
+  actualReturnTime   DateTime?
+  overdueMinutes     Int       @default(0)
+  status             String    @default("OVERDUE") // "NOT_DEPARTED", "OUTSIDE_CAMPUS", "RETURNED", "OVERDUE", "APPROVED_LATE_RETURN", "NEEDS_FOLLOW_UP", "UNDER_REVIEW", "RESOLVED"
+  wardenAlertSent    Boolean   @default(true)
+  resolutionNotes    String?
+  resolvedBy         String?
+  resolvedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([studentRoll])
+  @@index([status])
+  @@map("overdue_return_records")
+}
+
+model ShiftHandoverLog {
+  id                     String    @id @default(cuid())
+  shiftCode              String    @unique
+  gateName               String
+  outgoingGuardId        String
+  outgoingGuardName      String
+  incomingGuardId        String
+  incomingGuardName      String
+  shiftType              String    // "Morning", "Evening", "Night"
+  gateCondition          String    @default("Operational & Secure")
+  scannerCondition       String    @default("Calibrated & Online")
+  pendingIncidentsCount  Int       @default(0)
+  pendingVisitorsCount   Int       @default(0)
+  unresolvedOverdueCount Int       @default(0)
+  equipmentStatus        String    @default("All radios, batons, optical sensors intact")
+  handoverRemarks        String?
+  acknowledgedByIncoming Boolean   @default(true)
+  acknowledgedAt         DateTime  @default(now())
+  createdAt              DateTime  @default(now())
+
+  @@map("shift_handover_logs")
+}
+
+model SecurityShiftNote {
+  id             String    @id @default(cuid())
+  securityUserId String    @map("security_user_id")
+  guardName      String?   @map("guard_name")
+  gateName       String?   @default("Main Campus Gate 1") @map("gate_name")
+  shiftDate      String    @map("shift_date")
+  shiftType      String?   @default("Morning") @map("shift_type")
+  note           String    @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@index([securityUserId])
+  @@index([shiftDate])
+  @@map("security_shift_notes")
+}
+
+model FoodFeedback {
+  id                   String    @id @default(cuid())
+  feedbackCode         String    @unique
+  studentId            String?
+  studentName          String
+  rollNumber           String
+  hostelId             String?
+  hostelName           String
+  mealDate             String
+  mealType             String    // Breakfast, Lunch, Evening Snacks, Dinner
+  foodItems            String
+  qualityRating        Int       @default(5)
+  tasteRating          Int       @default(5)
+  temperatureRating    Int       @default(5)
+  hygieneRating        Int       @default(5)
+  quantity             String    @default("Appropriate")
+  overallRating        Int       @default(5)
+  category             String    @default("Taste")
+  comments             String?   @db.Text
+  status               String    @default("Submitted")
+  priority             String    @default("Normal")
+  assignedWarden       String?
+  internalNotes        String?   @db.Text
+  response             String?   @db.Text
+  respondedBy          String?
+  respondedAt          DateTime?
+  correctiveAction     String?   @db.Text
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@index([rollNumber])
+  @@index([hostelName])
+  @@index([mealDate])
+  @@index([status])
+}
+
+model MessMenuSchedule {
+  id          String   @id @default(cuid())
+  dayOfWeek   String
+  mealType    String
+  items       String   @db.Text
+  timing      String
+  calories    String?
+  hostel      String?  @default("All Hostels")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([dayOfWeek, mealType])
+}
+
+model FoodItem {
+  id          String  @id @default(cuid())
+  name        String
+  category    String
+  price       Float
+  isAvailable Boolean @default(true)
+  prepTime    String
+  calories    String
+}
+
+model CanteenOrder {
+  id          String   @id @default(cuid())
+  studentId   String?
+  student     Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  studentName String
+  rollNumber  String
+  items       Json
+  totalAmount Float
+  status      String   @default("Pending")
+  paymentMode String   @default("RFID Smart Card")
+  orderedAt   String
+  token       String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model StaffRoster {
+  id                  String   @id @default(cuid())
+  staffType           String   // WARDEN, SECURITY, CANTEEN, SUPPORT
+  name                String
+  gender              String?
+  roleOrCategory      String?
+  outletOrZone        String?
+  assignedHostelOrPost String?
+  roomOffice          String?
+  phone               String
+  email               String?
+  shift               String
+  badgeNumber         String?
+  fssaiLicense        String?
+  emergencyContact    String?
+  speciality          String?
+  qualification       String?
+  assignedAgency      String?
+  bloodGroup          String?
+  residentsCount      Int?
+  totalBeds           Int?
+  status              String   @default("Active")
+  joiningYear         String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model WardenPermissionSetting {
+  id          String   @id @default(cuid())
+  wardenId    String   @unique
+  permissions Json
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+}
+
+model Notice {
+  id         String   @id @default(cuid())
+  title      String
+  tag        String
+  date       String
+  publisher  String
+  pinned     Boolean  @default(false)
+  summary    String
+  content    String
+  attachment String?
+  createdAt  DateTime @default(now())
+}
+
+model BlogPost {
+  id         String   @id @default(cuid())
+  author     String
+  dept       String
+  initials   String
+  date       String
+  tag        String
+  title      String
+  body       String
+  likes      Int      @default(0)
+  comments   Int      @default(0)
+  bookmarked Boolean  @default(false)
+  liked      Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model FeedbackSurvey {
+  id          String   @id @default(cuid())
+  formType    String
+  targetId    String?
+  targetName  String?
+  rating      Int
+  comments    String?
+  studentId   String?
+  submittedAt DateTime @default(now())
+}
+
+model Notification {
+  id              String                  @id @default(cuid())
+  title           String
+  message         String                  @db.Text
+  category        String                  @default("GENERAL")
+  priority        String                  @default("NORMAL")
+  sourceModule    String                  @default("system")
+  eventType       String?
+  actionTab       String?
+  actionLabel     String?
+  senderId        String?
+  senderName      String?
+  senderRole      String?
+  senderDept      String?
+  attachmentUrl   String?                 @db.Text
+  attachmentName  String?
+  targetScope     String?
+  dedupKey        String?                 @unique
+  metadata        Json?
+  createdAt       DateTime                @default(now())
+  expiresAt       DateTime?
+
+  // Legacy backwards compatibility fields
+  role            String?
+  time            String?
+  unread          Boolean                 @default(true)
+
+  recipients      NotificationRecipient[]
+
+  @@index([sourceModule])
+  @@index([category])
+  @@index([priority])
+  @@index([createdAt])
+}
+
+model NotificationRecipient {
+  id                  String        @id @default(cuid())
+  notificationId      String
+  notification        Notification  @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  
+  userId              String?
+  recipientRole       String        @default("STUDENT")
+  recipientIdentifier String
+  recipientName       String?
+  
+  isRead              Boolean       @default(false)
+  readAt              DateTime?
+  isDismissed         Boolean       @default(false)
+  dismissedAt         DateTime?
+  createdAt           DateTime      @default(now())
+
+  @@unique([notificationId, recipientIdentifier])
+  @@index([recipientIdentifier, isRead])
+  @@index([recipientRole, isRead])
+  @@index([userId, isRead])
+  @@index([recipientIdentifier, isDismissed])
+}
+
+model NotificationPreference {
+  id                  String        @id @default(cuid())
+  userId              String?
+  userIdentifier      String        @unique
+  emailAlerts         Boolean       @default(true)
+  smsAlerts           Boolean       @default(false)
+  academicAlerts      Boolean       @default(true)
+  financialAlerts     Boolean       @default(true)
+  placementAlerts     Boolean       @default(true)
+  urgentAlerts        Boolean       @default(true)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+}
+
+model Holiday {
+  id        String @id @default(cuid())
+  rawDate   String
+  name      String
+  daysLeft  Int?
+}
+
+model ExamSchedule {
+  id              String   @id @default(cuid())
+  examCode        String   @unique
+  title           String
+  semester        String
+  department      String   @default("All Departments")
+  session         String   @default("Morning (10:00 AM - 01:00 PM)")
+  startDate       String
+  endDate         String
+  status          String   @default("Scheduled")
+  totalAppeared   Int      @default(0)
+  passPercentage  Float    @default(0)
+  hallTicketLive  Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model LibraryBook {
+  id              String   @id @default(cuid())
+  isbn            String   @unique
+  title           String
+  author          String
+  department      String   @default("General")
+  category        String   @default("Textbook")
+  totalCopies     Int      @default(5)
+  availableCopies Int      @default(5)
+  shelfLocation   String   @default("Stack A-1")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model LibraryTransaction {
+  id          String   @id @default(cuid())
+  bookId      String
+  bookTitle   String
+  studentRoll String
+  studentName String
+  issueDate   String
+  dueDate     String
+  returnDate  String?
+  fineAmount  Float    @default(0)
+  status      String   @default("Issued")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PlacementDrive {
+  id               String   @id @default(cuid())
+  companyName      String
+  roleTitle        String
+  packageLPA       Float
+  minCgpa          Float    @default(6.5)
+  eligibleBranches String[]
+  driveDate        String
+  venue            String   @default("Auditorium / Online")
+  registeredCount  Int      @default(0)
+  shortlistedCount Int      @default(0)
+  selectedCount    Int      @default(0)
+  status           String   @default("Open")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model PlacementApplication {
+  id          String   @id @default(cuid())
+  driveId     String
+  companyName String
+  studentRoll String
+  studentName String
+  cgpa        Float
+  status      String   @default("Applied")
+  appliedAt   DateTime @default(now())
+}
+
+model TransportRoute {
+  id              String   @id @default(cuid())
+  routeNumber     String   @unique
+  routeName       String
+  busNumber       String
+  driverName      String
+  driverContact   String
+  totalCapacity   Int      @default(45)
+  allocatedCount  Int      @default(0)
+  departureTime   String   @default("07:15 AM")
+  eveningArrival  String?  @default("05:30 PM")
+  stops           String[]
+  farePerSemester Float    @default(15000)
+  status          String   @default("Active")
+  disruptionNote  String?  @db.Text
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model LabEquipment {
+  id                String   @id @default(cuid())
+  equipmentCode     String   @unique
+  equipmentName     String
+  category          String   @default("Instruments")
+  labName           String
+  labCode           String?
+  department        String
+  quantity          Int      @default(1)
+  availableQuantity Int      @default(1)
+  issuedQuantity    Int      @default(0)
+  condition         String   @default("Available")
+  purchaseInfo      String?
+  unitPrice         Float    @default(0)
+  status            String   @default("Available")
+  lastServiced      String   @default("Never")
+  inCharge          String   @default("Lab In-Charge")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Laboratory {
+  id             String   @id @default(cuid())
+  code           String   @unique
+  name           String
+  department     String
+  building       String
+  room           String
+  capacity       Int      @default(40)
+  inChargeId     String?
+  inChargeName   String?
+  assignedStaff  String?
+  status         String   @default("Operational")
+  safetyStatus   String   @default("Compliant")
+  operatingHours String?  @default("08:30 AM – 05:00 PM")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model LabRequisition {
+  id                String    @id @default(cuid())
+  requisitionNumber String    @unique
+  department        String
+  labCode           String
+  equipmentName     String
+  category          String    @default("Instruments")
+  requestedQuantity Int       @default(1)
+  estimatedCost     Float     @default(0)
+  urgency           String    @default("Normal")
+  reason            String    @db.Text
+  requesterId       String
+  requesterName     String
+  requesterRole     String    @default("STAFF")
+  status            String    @default("Submitted")
+  adminRemarks      String?   @db.Text
+  reviewedBy        String?
+  reviewedAt        DateTime?
+  issuedBy          String?
+  issuedAt          DateTime?
+  history           Json?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model LabComplaintWorkOrder {
+  id                 String    @id @default(cuid())
+  complaintNumber    String    @unique
+  workOrderNumber    String?   @unique
+  department         String
+  labCode            String
+  equipmentCode      String?
+  equipmentName      String
+  issueType          String    @default("Damaged Instrument")
+  priority           String    @default("Medium")
+  description        String    @db.Text
+  photoUrl           String?
+  reporterId         String
+  reporterName       String
+  reporterRole       String    @default("STAFF")
+  status             String    @default("Submitted")
+  adminRemarks       String?   @db.Text
+  assignedTechnician String?
+  assignedAt         DateTime?
+  resolutionNotes    String?   @db.Text
+  completedAt        DateTime?
+  closedAt           DateTime?
+  history            Json?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+model LabPracticalSession {
+  id               String   @id @default(cuid())
+  sessionCode      String   @unique
+  department       String
+  labCode          String
+  subjectCode      String
+  subjectName      String
+  facultyName      String
+  facultyId        String?
+  semester         String   @default("5th Semester")
+  section          String   @default("A")
+  batch            String   @default("Batch A1")
+  sessionDate      String
+  timeSlot         String
+  experimentTitle  String
+  expectedStudents Int      @default(30)
+  presentStudents  Int      @default(0)
+  status           String   @default("Scheduled")
+  attendanceTaken  Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model SystemSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  category  String   @default("General")
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+model WorkflowRequest {
+  id             String   @id @default(cuid())
+  workflowType   String
+  title          String
+  requesterId    String
+  requesterName  String
+  requesterRole  String
+  department     String?
+  details        Json
+  currentStage   String
+  status         String   @default("Pending")
+  approverId     String?
+  approverName   String?
+  approvalNotes  String?
+  history        Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Institution {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  tagline      String?
+  address      String?
+  website      String?
+  phone        String?
+  email        String?
+  affiliations String[] @default([])
+  campuses     Campus[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Campus {
+  id            String      @id @default(cuid())
+  institutionId String
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  code          String      @unique
+  name          String
+  city          String
+  state         String
+  isMainCampus  Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model Programme {
+  id              String              @id @default(cuid())
+  code            String              @unique
+  name            String
+  degreeType      String              @default("UG")
+  departmentCode  String              @default("CSE")
+  durationYears   Int                 @default(4)
+  totalSemesters  Int                 @default(8)
+  creditsRequired Int                 @default(160)
+  status          String              @default("Active")
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  students        Student[]
+  enrollments     StudentEnrollment[]
+  applicants      Applicant[]
+  courseOfferings CourseOffering[]
+}
+
+model AcademicYear {
+  id        String   @id @default(cuid())
+  year      String   @unique
+  startDate String?
+  endDate   String?
+  isCurrent Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AdmissionSequence {
+  key       String   @id
+  value     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+enum ApplicantStatus {
+  APPLIED
+  VERIFIED
+  APPROVED
+  REJECTED
+  ENROLLED
+}
+
+model Applicant {
+  id              String          @id @default(cuid())
+  applicationNo   String          @unique
+  name            String
+  email           String
+  phone           String
+  gender          String          @default("Not Specified")
+  dob             String?
+  category        String          @default("General")
+  programmeId     String?
+  programme       Programme?      @relation(fields: [programmeId], references: [id], onDelete: SetNull)
+  programmeName   String
+  academicYear    String          @default("2026-27")
+  tenthMarks      Float?
+  twelfthMarks    Float?
+  entranceExam    String?
+  entranceRank    Int?
+  status          ApplicantStatus @default(APPLIED)
+  verifiedBy      String?
+  approvedBy      String?
+  rejectionReason String?
+  documents       Json?           @default("[]")
+  studentId       String?
+  enrolledUserId  String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([applicationNo])
+  @@index([status])
+  @@index([email, academicYear])
+}
+
+model StudentEnrollment {
+  id             String     @id @default(cuid())
+  studentId      String
+  student        Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  programmeId    String?
+  programme      Programme? @relation(fields: [programmeId], references: [id], onDelete: SetNull)
+  academicYear   String     @default("2026-27")
+  semester       String
+  section        String     @default("Section A")
+  status         String     @default("Enrolled")
+  sgpa           Float?
+  cgpa           Float?
+  attendanceRate Float?
+  enrolledAt     DateTime   @default(now())
+  promotedAt     DateTime?
+
+  @@index([studentId])
+  @@index([academicYear])
+  @@index([semester])
+}
+
+model ClassNote {
+  id              String   @id @default(cuid())
+  studentId       String
+  student         Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject         String
+  subjectCode     String?
+  lectureDate     String
+  topic           String
+  description     String?
+  semester        String
+  section         String
+  fileData        String   @db.Text
+  fileName        String
+  fileType        String
+  status          String   @default("PENDING")
+  verifiedBy      String?
+  verifiedAt      DateTime?
+  reviewerRemarks String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, subject])
+  @@index([studentId])
+}
+
+model FacultyQuiz {
+  id             String           @id @default(cuid())
+  title          String
+  subject        String
+  subjectCode    String
+  section        String           @default("Section A")
+  semester       String           @default("Semester 5")
+  date           String?
+  duration       Int              @default(30)
+  totalMarks     Float            @default(10)
+  assessmentSlot Int              @default(1)
+  status         String           @default("Draft")
+  questions      Json
+  createdBy      String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  submissions    QuizSubmission[]
+
+  @@index([subjectCode, section, status])
+}
+
+model QuizSubmission {
+  id          String     @id @default(cuid())
+  quizId      String
+  quiz        FacultyQuiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  studentId   String
+  student     Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  answers     Json
+  score       Float
+  submittedAt DateTime   @default(now())
+
+  @@unique([quizId, studentId])
+  @@index([studentId, submittedAt])
+}
+
+model CourseOffering {
+  id           String     @id @default(cuid())
+  subjectCode  String
+  subjectName  String
+  programmeId  String?
+  programme    Programme? @relation(fields: [programmeId], references: [id], onDelete: SetNull)
+  department   String     @default("CSE")
+  semester     String     @default("Semester 5")
+  academicYear String     @default("2026-27")
+  credits      Int        @default(4)
+  type         String     @default("Theory + Lab")
+  status       String     @default("Active")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  facultyAssignments FacultyAssignment[]
+
+  @@unique([subjectCode, academicYear, semester])
+}
+
+model FacultyAssignment {
+  id               String         @id @default(cuid())
+  courseOfferingId String
+  courseOffering   CourseOffering @relation(fields: [courseOfferingId], references: [id], onDelete: Cascade)
+  facultyId        String
+  faculty          Faculty        @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+  section          String         @default("Section A")
+  academicYear     String         @default("2026-27")
+  role             String         @default("Lead Instructor")
+  allocatedHours   Int            @default(4)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([courseOfferingId, facultyId, section])
+}
+
+model Permission {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  module      String
+  description String?
+  userRoles   UserRole[]
+}
+
+model UserRole {
+  id           String      @id @default(cuid())
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role         Role
+  department   String?
+  permissionId String?
+  permission   Permission? @relation(fields: [permissionId], references: [id], onDelete: SetNull)
+  createdAt    DateTime    @default(now())
+
+  @@index([userId])
+  @@index([role])
+}
+
+// ==============================================================================
+// 1. ANONYMOUS STUDENT COMPLAINT & GRIEVANCE SYSTEM MODELS
+// ==============================================================================
+
+enum ComplaintCategory {
+  TEACHING_RELATED
+  FACULTY_BEHAVIOR
+  COURSE_MATERIAL
+  MARKS_AND_ASSESSMENTS
+  CLASSROOM_ENVIRONMENT
+  OTHER_ACADEMIC
+}
+
+enum ComplaintStatus {
+  NEW
+  UNDER_REVIEW
+  RESPONSE_SUBMITTED
+  AWAITING_HOD_REVIEW
+  RESOLVED
+  ESCALATED
+}
+
+model StudentComplaint {
+  id                  String             @id @default(cuid())
+  trackingId          String             @unique // e.g. CMP-2026-8492
+  category            ComplaintCategory  @default(TEACHING_RELATED)
+  subject             String
+  description         String             @db.Text
+  
+  // Academic scope
+  department          String             @default("Computer Science & Engineering")
+  deptCode            String             @default("CSE")
+  academicYear        String             @default("2026-27")
+  semester            String             @default("Semester 5")
+  section             String             @default("Section A")
+  subjectCode         String?
+  subjectName         String?
+  
+  // Faculty assignment relation
+  facultyId           String?
+  facultyName         String             // Concerned faculty member name
+  
+  // Attachment
+  attachmentUrl       String?            @db.Text
+  attachmentName      String?
+  
+  // Anonymity & Privacy Protection
+  isAnonymous         Boolean            @default(true)
+  // Protected student token/secret hash - never exposed to faculty/HOD
+  studentSecretRef    String?            // Cryptographic or hashed reference for student to track their complaint
+  
+  // Current status
+  status              ComplaintStatus    @default(NEW)
+  isOverdue           Boolean            @default(false) // Flagged if unresolved > 7 days
+  submittedAt         DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  
+  // Responses and audit trail
+  responses           ComplaintResponse[]
+  statusHistory       ComplaintStatusHistory[]
+  hodReviews          ComplaintHodReview[]
+  
+  @@index([trackingId])
+  @@index([facultyName])
+  @@index([deptCode])
+  @@index([status])
+  @@index([category])
+}
+
+model ComplaintResponse {
+  id                  String             @id @default(cuid())
+  complaintId         String
+  complaint           StudentComplaint   @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  
+  facultyId           String?
+  facultyName         String
+  facultyDesignation  String?            @default("Associate Professor")
+  
+  responseComment     String             @db.Text
+  proposedAction      String?            @db.Text // Proposed corrective actions or resolutions
+  resolutionSummary   String?            @db.Text
+  
+  // Response timing
+  responseTimeHours   Float?             @default(0.0)
+  submittedAt         DateTime           @default(now())
+  
+  @@index([complaintId])
+}
+
+model ComplaintStatusHistory {
+  id                  String             @id @default(cuid())
+  complaintId         String
+  complaint           StudentComplaint   @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  
+  fromStatus          ComplaintStatus
+  toStatus            ComplaintStatus
+  changedBy           String             // e.g. "Dr. S. Mohanty (Faculty)" or "Dr. P. K. Pattnaik (HOD)"
+  changedByRole       String             // FACULTY, HOD, ADMIN
+  remarks             String?            @db.Text
+  timestamp           DateTime           @default(now())
+  
+  @@index([complaintId])
+}
+
+model ComplaintHodReview {
+  id                  String             @id @default(cuid())
+  complaintId         String
+  complaint           StudentComplaint   @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  
+  hodId               String?
+  hodName             String
+  reviewOutcome       String             // "Adequate", "Clarification Requested", "Corrective Action Required", "Escalated"
+  observations        String             @db.Text
+  isResponseAdequate  Boolean            @default(true)
+  requiresClarification Boolean          @default(false)
+  requiresCorrectiveAction Boolean       @default(false)
+  isEscalated         Boolean            @default(false)
+  escalationReason    String?            @db.Text
+  finalReviewStatus   String             @default("Reviewed")
+  reviewedAt          DateTime           @default(now())
+  
+  @@index([complaintId])
+}
+
+// ==============================================================================
+// 2. FACULTY-TO-STUDENT NOTIFICATION SYSTEM MODELS
+// ==============================================================================
+
+enum FacultyNotificationCategory {
+  EXAMINATION
+  EXAM_TIMETABLE
+  ASSIGNMENT_DEADLINE
+  INTERNAL_ASSESSMENT
+  PRACTICAL_EXAM
+  CLASS_CANCELLATION
+  SCHEDULE_CHANGE
+  EXTRA_CLASS
+  PROJECT_SUBMISSION
+  ACADEMIC_REMINDER
+  GENERAL_ANNOUNCEMENT
+}
+
+enum NotificationPriority {
+  NORMAL
+  IMPORTANT
+  URGENT
+}
+
+enum NotificationPublishStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  EXPIRED
+  CANCELLED
+}
+
+model FacultyNotification {
+  id                  String                      @id @default(cuid())
+  title               String
+  message             String                      @db.Text
+  category            FacultyNotificationCategory @default(GENERAL_ANNOUNCEMENT)
+  priority            NotificationPriority        @default(NORMAL)
+  status              NotificationPublishStatus   @default(PUBLISHED)
+  
+  // Faculty author details
+  facultyId           String?
+  facultyName         String
+  facultyDesignation  String                      @default("Associate Professor")
+  facultyEmail        String?
+  department          String                      @default("Computer Science & Engineering")
+  
+  // Target Academic Scoping
+  academicYear        String                      @default("2026-27")
+  program             String                      @default("B.Tech")
+  semester            String                      @default("Semester 5")
+  section             String                      @default("Section A") // e.g. "Section A", "Section B", or "ALL_ASSIGNED"
+  subjectCode         String?
+  subjectName         String?
+  
+  // Delivery timing
+  scheduledFor        DateTime?
+  publishedAt         DateTime                    @default(now())
+  expiresAt           DateTime?
+  
+  // Optional attachment
+  attachmentUrl       String?                     @db.Text
+  attachmentName      String?
+  
+  // Stats
+  totalRecipients     Int                         @default(0)
+  totalRead           Int                         @default(0)
+  
+  recipients          FacultyNotificationRecipient[]
+  createdAt           DateTime                    @default(now())
+  updatedAt           DateTime                    @updatedAt
+  
+  @@index([facultyName])
+  @@index([semester])
+  @@index([section])
+  @@index([subjectCode])
+  @@index([status])
+}
+
+model FacultyNotificationRecipient {
+  id                  String                      @id @default(cuid())
+  notificationId      String
+  notification        FacultyNotification         @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  
+  studentId           String?
+  studentRollNumber   String
+  studentName         String
+  studentEmail        String?
+  semester            String
+  section             String
+  
+  isRead              Boolean                     @default(false)
+  readAt              DateTime?
+  
+  @@unique([notificationId, studentRollNumber])
+  @@index([studentRollNumber])
+  @@index([isRead])
+}
+
+enum RoomType {
+  CLASSROOM
+  SMART_CLASSROOM
+  COMPUTER_LAB
+  HARDWARE_LAB
+  ELECTRONICS_LAB
+  SEMINAR_HALL
+  AUDITORIUM
+  WORKSHOP
+  LIBRARY
+  HOSTEL
+  CAFETERIA
+  SPORTS_FACILITY
+  OFFICE
+  HEALTH_CENTER
+  COMMON_AREA
+  OTHER
+}
+
+model Building {
+  id                 String               @id @default(cuid())
+  code               String               @unique
+  name               String
+  category           String               @default("ACADEMIC")
+  floors             Int                  @default(1)
+  primaryUse         String?
+  location           String?
+  zone               String               @default("CENTRAL")
+  mapX               Float                @default(10)
+  mapY               Float                @default(10)
+  mapWidth           Float                @default(18)
+  mapHeight          Float                @default(18)
+  condition          String               @default("GOOD")
+  availabilityStatus String               @default("AVAILABLE")
+  lastInspectedAt    DateTime?
+  notes              String?              @db.Text
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  rooms              Room[]
+  inspections        FacilityInspection[]
+  maintenanceTickets MaintenanceComplaint[]
+  preventiveSchedules PreventiveMaintenanceSchedule[]
+  safetyInspections  SafetyInspection[]
+
+  @@index([category])
+  @@index([condition])
+  @@index([zone])
+}
+
+model Room {
+  id                 String               @id @default(cuid())
+  roomNumber         String               @unique
+  building           String               @default("Main Academic Block")
+  buildingId         String?
+  buildingRef        Building?            @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  floor              String               @default("1st Floor")
+  roomType           RoomType             @default(CLASSROOM)
+  capacity           Int                  @default(60)
+  department         String               @default("CSE")
+  isLab              Boolean              @default(false)
+  facilities         String[]             @default([])
+  status             String               @default("Active")
+  condition          String               @default("GOOD")
+  availabilityStatus String               @default("AVAILABLE")
+  locationDetails    String?
+  lastInspectedAt    DateTime?
+  notes              String?              @db.Text
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  timetableEntries   TimetableEntry[]
+  roomAvailabilities RoomAvailability[]
+  inspections        FacilityInspection[]
+  maintenanceTickets MaintenanceComplaint[]
+  preventiveSchedules PreventiveMaintenanceSchedule[]
+
+  @@index([roomNumber])
+  @@index([roomType])
+  @@index([department])
+  @@index([buildingId])
+  @@index([condition])
+}
+
+model FacilityInspection {
+  id            String    @id @default(cuid())
+  buildingId    String?
+  building      Building? @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  roomId        String?
+  room          Room?     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  inspectorName String
+  inspectorId   String?
+  condition     String    @default("GOOD")
+  summary       String
+  findings      String?   @db.Text
+  inspectedAt   DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+
+  @@index([buildingId])
+  @@index([roomId])
+  @@index([inspectedAt])
+}
+
+model MaintenanceComplaint {
+  id                  String                     @id @default(cuid())
+  ticketNumber        String                     @unique
+  title               String
+  description         String                     @db.Text
+  category            String                     @default("OTHER")
+  priority            String                     @default("NORMAL")
+  severity            String                     @default("MODERATE")
+  status              String                     @default("OPEN")
+  locationText        String?
+  buildingId          String?
+  building            Building?                  @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  roomId              String?
+  room                Room?                      @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  photoUrl            String?                    @db.Text
+  reportedById        String?
+  reportedByName      String
+  reportedByRole      String                     @default("STUDENT")
+  assignedTeam        String?
+  assignedToId        String?
+  assignedToName      String?
+  targetDate          DateTime?
+  slaDueAt            DateTime?
+  resolvedAt          DateTime?
+  resolutionMinutes   Int?
+  resolutionNotes     String?                    @db.Text
+  // Reserved nullable columns for Phase 2 AI/ML phase (unused in Module 2)
+  aiSuggestedCategory String?
+  aiConfidence        Float?
+  aiSource            String?
+  createdAt           DateTime                   @default(now())
+  updatedAt           DateTime                   @updatedAt
+
+  history             MaintenanceStatusHistory[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([category])
+  @@index([buildingId])
+  @@index([roomId])
+  @@index([reportedById])
+  @@index([assignedToId])
+  @@index([createdAt])
+}
+
+model MaintenanceStatusHistory {
+  id          String               @id @default(cuid())
+  complaintId String
+  complaint   MaintenanceComplaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  fromStatus  String?
+  toStatus    String
+  note        String?              @db.Text
+  actorId     String?
+  actorName   String
+  actorRole   String
+  createdAt   DateTime             @default(now())
+
+  @@index([complaintId])
+  @@index([createdAt])
+}
+
+model PreventiveMaintenanceSchedule {
+  id              String    @id @default(cuid())
+  asset           String
+  facility        String
+  buildingId      String?
+  building        Building? @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  roomId          String?
+  room            Room?     @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  category        String    @default("GENERAL")
+  frequency       String    @default("MONTHLY")
+  assignedTeam    String
+  lastServiceDate DateTime?
+  nextDueDate     DateTime
+  status          String    @default("SCHEDULED")
+  notes           String?   @db.Text
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status])
+  @@index([nextDueDate])
+  @@index([buildingId])
+}
+
+model SafetyInspection {
+  id            String    @id @default(cuid())
+  title         String
+  authority     String
+  certificateNo String    @unique
+  facility      String
+  buildingId    String?
+  building      Building? @relation(fields: [buildingId], references: [id], onDelete: SetNull)
+  issueDate     DateTime
+  expiryDate    DateTime
+  status        String    @default("VALID")
+  notes         String?   @db.Text
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status])
+  @@index([expiryDate])
+}
+
+model AcademicScheduleConfig {
+  id                     String   @id @default(cuid())
+  academicYear           String   @default("2026-27")
+  department             String   @default("CSE")
+  workingDays            String[] @default(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"])
+  periodsPerDay          Int      @default(7)
+  slotTimings            Json     // array of { period: 1, startTime: "09:00 AM", endTime: "10:00 AM", isBreak: false, label: "Period 1" }
+  maxConsecutiveTheory   Int      @default(3)
+  maxDailyFacultyPeriods Int      @default(4)
+  preferredLabDays       String[] @default(["Tuesday", "Thursday", "Friday"])
+  lunchBreakPeriod       Int      @default(4)
+  isDefault              Boolean  @default(true)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@unique([academicYear, department])
+}
+
+model FacultyAvailability {
+  id          String   @id @default(cuid())
+  facultyId   String
+  faculty     Faculty  @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+  dayOfWeek   String   // Monday, Tuesday, ...
+  periodIndex Int      // 0, 1, 2, ...
+  isAvailable Boolean  @default(true)
+  reason      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([facultyId, dayOfWeek, periodIndex])
+  @@index([facultyId])
+}
+
+model RoomAvailability {
+  id          String   @id @default(cuid())
+  roomId      String
+  room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  dayOfWeek   String
+  periodIndex Int
+  isAvailable Boolean  @default(true)
+  reason      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([roomId, dayOfWeek, periodIndex])
+  @@index([roomId])
+}
+
+enum TimetableStatus {
+  DRAFT
+  VALIDATED
+  PENDING_APPROVAL
+  APPROVED
+  PUBLISHED
+  ARCHIVED
+  REJECTED
+}
+
+model Timetable {
+  id                 String              @id @default(cuid())
+  title              String
+  academicYear       String              @default("2026-27")
+  semester           String              @default("Semester 5")
+  department         String              @default("CSE")
+  programmeId        String?
+  section            String              @default("Section A")
+  status             TimetableStatus     @default(DRAFT)
+  version            Int                 @default(1)
+  isPublished        Boolean             @default(false)
+  qualityScore       Float               @default(100.0)
+  conflictCount      Int                 @default(0)
+  solverDiagnostics  Json?
+  infeasibilityNotes String?
+  generationJobId    String?
+  createdBy          String              @default("System / HOD")
+  approvedBy         String?
+  approvedAt         DateTime?
+  publishedBy        String?
+  publishedAt        DateTime?
+  rejectionReason    String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  entries            TimetableEntry[]
+  conflicts          TimetableConflict[]
+
+  @@index([academicYear, department, semester, section])
+  @@index([status])
+}
+
+model TimetableEntry {
+  id             String    @id @default(cuid())
+  timetableId    String
+  timetable      Timetable @relation(fields: [timetableId], references: [id], onDelete: Cascade)
+  dayOfWeek      String    // Monday, Tuesday, Wednesday, Thursday, Friday, Saturday
+  periodIndex    Int       // 0 to periodsPerDay - 1
+  startTime      String    // e.g. "09:00 AM"
+  endTime        String    // e.g. "10:00 AM"
+  subjectCode    String
+  subjectName    String
+  subjectCredits Int       @default(4)
+  sessionType    String    @default("THEORY") // THEORY, LAB, PRACTICAL, SEMINAR, BREAK
+  facultyId      String?
+  facultyName    String?
+  roomId         String?
+  room           Room?     @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  roomNumber     String?
+  section        String    @default("Section A")
+  durationPeriods Int      @default(1)
+  isConsecutive  Boolean   @default(false)
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([timetableId])
+  @@index([dayOfWeek, periodIndex])
+  @@index([facultyId])
+  @@index([roomId])
+}
+
+model TimetableGenerationJob {
+  id                  String   @id @default(cuid())
+  status              String   @default("PENDING") // PENDING, VALIDATING, PREPARING, SOLVING, OPTIMIZING, COMPLETED, INFEASIBLE, FAILED
+  progress            Int      @default(0) // 0 - 100
+  stepName            String   @default("Initiating generation...")
+  department          String
+  academicYear        String
+  semester            String
+  section             String?
+  programmeId         String?
+  scope               String   @default("SECTION") // SECTION, DEPARTMENT
+  constraintsConfig   Json?    // soft weights, max consecutive, preferred days, etc.
+  diagnostics         Json?
+  infeasibilityReport Json?
+  resultTimetableId   String?
+  error               String?
+  initiatedBy         String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([status])
+  @@index([department, academicYear])
+}
+
+model TimetableConflict {
+  id              String    @id @default(cuid())
+  timetableId     String
+  timetable       Timetable @relation(fields: [timetableId], references: [id], onDelete: Cascade)
+  conflictType    String    // FACULTY_DOUBLE_BOOKING, ROOM_DOUBLE_BOOKING, SECTION_DOUBLE_BOOKING, CAPACITY_BREACH, LAB_MISMATCH, WORKLOAD_EXCEEDED, CONSECUTIVE_LIMIT, UNSCHEDULED_REQUIREMENT
+  severity        String    @default("HARD") // HARD, SOFT, WARNING
+  dayOfWeek       String?
+  periodIndex     Int?
+  timeSlot        String?
+  subjectCode     String?
+  facultyName     String?
+  roomNumber      String?
+  section         String?
+  description     String
+  suggestedAction String?
+  createdAt       DateTime  @default(now())
+
+  @@index([timetableId])
+}
+
+// ==============================================================================
+// 3. INTERNSHIP CELL & AUTOMATIC ID CARD GENERATION MODELS
+// ==============================================================================
+
+enum InternshipCardStatus {
+  PENDING
+  ISSUED
+  EXPIRED
+  REVOKED
+}
+
+model InternshipIdCard {
+  id                 String               @id @default(cuid())
+  cardNumber         String               @unique // e.g. "AC-INT-2026-0001"
+  studentId          String
+  student            Student              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  
+  // Snapshot/verified details at time of issuance
+  studentName        String
+  registrationNo     String               // Student's roll number or studentId
+  course             String               // e.g. "B.Tech Computer Science & Engineering"
+  department         String               // e.g. "Computer Science & Engineering"
+  batch              String               // e.g. "BTECH 2028-P"
+  academicSession    String               @default("2026-2027 (SIP)")
+  company            String               @default("Central Tool Room and Training Center")
+  designation        String?              @default("Industrial Trainee / Intern")
+  mobile             String?
+  photoUrl           String?              // Base64 Data URL, SVG, or public asset path
+  
+  // Dates and validity
+  issueDate          DateTime             @default(now())
+  expiryDate         DateTime?
+  status             InternshipCardStatus @default(ISSUED)
+  
+  // Issuance metadata
+  issuedBy           String               @default("Internship Cell Coordinator")
+  issuedByUserId     String?
+  
+  // Verification security
+  verificationToken  String               @unique @default(cuid())
+  qrCodeDataUrl      String?              @db.Text
+  
+  // Revocation details
+  revokedAt          DateTime?
+  revokedBy          String?
+  revocationReason   String?              @db.Text
+  
+  // Renewal & Reissue History
+  version            Int                  @default(1)
+  isCurrent          Boolean              @default(true)
+  previousCardId     String?
+  reissueReason      String?
+  history            Json?                @default("[]")
+  
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  @@index([studentId])
+  @@index([registrationNo])
+  @@index([cardNumber])
+  @@index([verificationToken])
+  @@index([status])
+}
+
+// ==============================================================================
+// 4. BONAFIDE CERTIFICATE MANAGEMENT SYSTEM MODELS
+// ==============================================================================
+
+enum BonafidePurpose {
+  INTERNSHIP
+  SCHOLARSHIP_HOSTELLER
+  STUDY_LOAN
+  EXTERNAL_EVENT
+}
+
+enum BonafideStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  CHANGES_REQUESTED
+  REJECTED
+  APPROVED
+  CERTIFICATE_ISSUED
+  WITHDRAWN
+}
+
+enum BonafideStage {
+  STUDENT_SUBMISSION
+  PLACEMENT_VERIFICATION
+  SCHOLARSHIP_INITIAL_VERIFICATION
+  PRINCIPAL_APPROVAL
+  SCHOLARSHIP_FINAL_APPROVAL
+  COMPLETED
+}
+
+model BonafideApplication {
+  id                     String           @id @default(cuid())
+  applicationNumber      String           @unique // e.g. "GIFT-BNF-2026-0001"
+  studentId              String
+  student                Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentRoll            String
+  studentName            String
+  purpose                BonafidePurpose
+  purposeTitle           String
+  academicYear           String           @default("2026-27")
+  status                 BonafideStatus   @default(SUBMITTED)
+  currentStage           BonafideStage    @default(STUDENT_SUBMISSION)
+  currentStageLabel      String           @default("Submitted by Student")
+  assignedRole           String           // "PLACEMENT", "SCHOLARSHIP", "PRINCIPAL"
+  isHostellerVerified    Boolean          @default(false)
+  formData               Json             // Purpose-specific fields
+  supportingDocs         Json?            @default("[]")
+  submissionDate         DateTime         @default(now())
+  lastUpdated            DateTime         @updatedAt
+  currentRevision        Int              @default(1)
+  
+  // Rejection / Correction fields
+  rejectionReason        String?          @db.Text
+  rejectionCategory      String?
+  correctionInstructions String?          @db.Text
+  
+  // Withdrawal
+  withdrawnAt            DateTime?
+  withdrawalReason       String?
+  
+  // Relations
+  certificate            BonafideCertificate?
+  revisions              BonafideRevision[]
+  reviews                BonafideReview[]
+  auditLogs              BonafideAuditLog[]
+
+  @@index([studentId])
+  @@index([studentRoll])
+  @@index([purpose])
+  @@index([status])
+  @@index([currentStage])
+  @@index([assignedRole])
+  @@map("bonafide_applications")
+}
+
+model BonafideRevision {
+  id              String              @id @default(cuid())
+  applicationId   String
+  application     BonafideApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  revisionNumber  Int
+  formData        Json
+  supportingDocs  Json?               @default("[]")
+  submittedAt     DateTime            @default(now())
+  notes           String?             @db.Text
+
+  @@index([applicationId])
+  @@map("bonafide_revisions")
+}
+
+model BonafideReview {
+  id                 String              @id @default(cuid())
+  applicationId      String
+  application        BonafideApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  stage              BonafideStage
+  stageName          String
+  assignedRole       String
+  reviewerId         String?
+  reviewerName       String
+  reviewerRole       String
+  action             String              // "APPROVED", "REJECTED", "CHANGES_REQUESTED"
+  status             String
+  remarks            String?             @db.Text
+  rejectionCategory  String?
+  reviewedAt         DateTime            @default(now())
+
+  @@index([applicationId])
+  @@index([stage])
+  @@map("bonafide_reviews")
+}
+
+model BonafideCertificate {
+  id                String              @id @default(cuid())
+  certificateNumber String              @unique // e.g. "GIFT/BONAFIDE/2026/0001"
+  applicationId     String              @unique
+  application       BonafideApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  studentId         String
+  purpose           BonafidePurpose
+  issueDate         DateTime            @default(now())
+  validUntil        DateTime?
+  certificateTitle  String
+  recipient         String?
+  verificationToken String              @unique @default(cuid())
+  qrCodeDataUrl     String?             @db.Text
+  issuedBy          String              @default("Registrar / Authorized Signatory")
+  issuedByRole      String              @default("REGISTRAR")
+  pdfUrl            String?
+  meta              Json?
+
+  @@index([applicationId])
+  @@index([verificationToken])
+  @@map("bonafide_certificates")
+}
+
+model BonafideAuditLog {
+  id               String              @id @default(cuid())
+  applicationId    String
+  application      BonafideApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  action           String
+  performedBy      String
+  performedByRole  String
+  previousStatus   String?
+  newStatus        String?
+  remarks          String?             @db.Text
+  timestamp        DateTime            @default(now())
+
+  @@index([applicationId])
+  @@map("bonafide_audit_logs")
+}
+
+model SecurityIncident {
+  id              String    @id @default(cuid())
+  incidentCode    String    @unique
+  title           String
+  category        String
+  severity        String    // low, medium, high, critical
+  status          String    @default("open") // open, investigating, resolved, closed
+  affectedAccount     String
+  reportedByGuardId   String?   @map("reported_by_guard_id")
+  reportedByGuardName String?   @map("reported_by_guard_name")
+  hostelName          String?   @map("hostel_name")
+  studentRoll         String?   @map("student_roll")
+  location            String?   @default("Main Campus Gate 1")
+  sourceIp            String?
+  detectedAt      DateTime  @default(now())
+  evidence        String?
+  resolutionNotes String?
+  assignedTo      String?
+  resolvedAt      DateTime?
+  resolvedBy      String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status])
+  @@index([severity])
+}
+
+model SystemLog {
+  id        String   @id @default(cuid())
+  logCode   String?
+  timestamp DateTime @default(now())
+  level     String   // INFO, WARN, ERROR, DEBUG
+  component String
+  requestId String?
+  message   String
+  latencyMs Float?
+  ipAddress String?
+  userId    String?
+  createdAt DateTime @default(now())
+
+  @@index([level])
+  @@index([component])
+  @@index([timestamp])
+}
+
+model UserSession {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique @default(cuid())
+  userId       String?
+  identifier   String
+  name         String
+  role         String
+  ipAddress    String
+  device       String
+  loginTime    DateTime @default(now())
+  expiresAt    DateTime
+  status       String   @default("Active") // Active, Revoked, Expired
+  isCurrent    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([identifier])
+  @@index([status])
+}
+
+model IntegrationConfig {
+  id         String   @id @default(cuid())
+  key        String   @unique // smtp, sms, payment, s3, ai_service, biometric
+  name       String
+  provider   String
+  endpoint   String
+  authType   String
+  status     String   @default("Operational")
+  latencyMs  Int      @default(20)
+  lastPing   DateTime @default(now())
+  lastError  String?
+  configJson Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([key])
+}
+
+model BackupSnapshot {
+  id              String   @id @default(cuid())
+  snapshotCode    String   @unique
+  fileName        String
+  snapshotType    String
+  size            String
+  databaseVersion String   @default("PostgreSQL 16.3")
+  status          String   @default("Completed")
+  checksum        String
+  retentionDays   Int      @default(90)
+  createdAt       DateTime @default(now())
+
+  @@index([status])
+}
+
+model AdministrativeApproval {
+  id              String    @id @default(cuid())
+  approvalCode    String    @unique
+  title           String
+  category        String
+  severity        String
+  status          String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  requesterName   String
+  requesterRole   String
+  requesterId     String
+  requestedAt     DateTime  @default(now())
+  scope           String
+  justification   String
+  impactStatement String?
+  actionHistory   Json      @default("[]")
+  decidedAt       DateTime?
+  decidedBy       String?
+  decisionReason  String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status])
+}
+
+model ChatSession {
+  id         String    @id
+  secretHash String    @unique
+  userId     String
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  lastSeenAt DateTime  @default(now())
+  User       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt, revokedAt])
+  @@index([userId, expiresAt])
+}
+
+model Conversation {
+  id                 String               @id
+  type               ConversationType
+  title              String?
+  avatarUrl          String?
+  createdById        String
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+  User               User                 @relation(fields: [createdById], references: [id])
+  ConversationMember ConversationMember[]
+  DirectPair         DirectPair?
+  Message            Message[]
+
+  @@index([updatedAt])
+}
+
+model ConversationMember {
+  id             String       @id
+  conversationId String
+  userId         String
+  role           MemberRole   @default(MEMBER)
+  joinedAt       DateTime     @default(now())
+  leftAt         DateTime?
+  lastReadAt     DateTime?
+  isFavorite     Boolean      @default(false)
+  Conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  User           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId, leftAt])
+}
+
+model DirectPair {
+  id                               String       @id
+  userLowId                        String
+  userHighId                       String
+  conversationId                   String       @unique
+  Conversation                     Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  User_DirectPair_userHighIdToUser User         @relation("DirectPair_userHighIdToUser", fields: [userHighId], references: [id], onDelete: Cascade)
+  User_DirectPair_userLowIdToUser  User         @relation("DirectPair_userLowIdToUser", fields: [userLowId], references: [id], onDelete: Cascade)
+
+  @@unique([userLowId, userHighId])
+}
+
+model Message {
+  id                String             @id
+  conversationId    String
+  senderId          String
+  clientMessageId   String
+  body              String
+  createdAt         DateTime           @default(now())
+  editedAt          DateTime?
+  deletedAt         DateTime?
+  replyToId         String?
+  Conversation      Conversation       @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  Message           Message?           @relation("MessageToMessage", fields: [replyToId], references: [id])
+  other_Message     Message[]          @relation("MessageToMessage")
+  User              User               @relation(fields: [senderId], references: [id])
+  MessageAttachment MessageAttachment?
+  MessageHidden     MessageHidden[]
+  MessageReceipt    MessageReceipt[]
+
+  @@unique([senderId, clientMessageId])
+  @@index([conversationId, createdAt, id])
+  @@index([replyToId])
+  @@index([senderId, createdAt])
+}
+
+model MessageAttachment {
+  id        String   @id
+  messageId String   @unique
+  fileName  String
+  mimeType  String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+  Message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+}
+
+model MessageHidden {
+  id        String   @id
+  messageId String
+  userId    String
+  createdAt DateTime @default(now())
+  Message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([userId, messageId])
+}
+
+model MessageReceipt {
+  id          String    @id
+  messageId   String
+  userId      String
+  deliveredAt DateTime?
+  readAt      DateTime?
+  Message     Message   @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  User        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
+  @@index([userId, readAt])
+}
+
+model face_attendance_logs {
+  id           Int       @id @default(autoincrement())
+  roll_number  String    @db.VarChar(50)
+  student_name String    @db.VarChar(100)
+  date         String    @db.VarChar(20)
+  time         String    @db.VarChar(20)
+  status       String?   @default("PRESENT") @db.VarChar(20)
+  source       String?   @default("FACE_RECOGNITION_AI") @db.VarChar(50)
+  created_at   DateTime? @default(now()) @db.Timestamptz(6)
+
+  @@unique([roll_number, date], map: "unique_roll_per_date")
+}
+
+
+model CalendarNote {
+  id            String    @id @default(cuid())
+  userId        String    @map("user_id")
+  userRole      String?   @map("user_role")
+  userEmail     String?   @map("user_email")
+  userName      String?   @map("user_name")
+  title         String
+  description   String?   @db.Text
+  scheduledDate String    @map("scheduled_date")
+  startTime     String?   @map("start_time")
+  endTime       String?   @map("end_time")
+  status        String    @default("PENDING")
+  completedAt   DateTime? @map("completed_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([userId, status])
+  @@index([scheduledDate])
+  @@map("calendar_notes")
+}
+
+
+model UserPreference {
+  id        String   @id @default(cuid())
+  userId    String   @unique @map("user_id")
+  theme     String   @default("light")
+  language  String   @default("en")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("user_preferences")
+}
+
+
+// ============================================================================
+// TRANSPORT MANAGEMENT ENTERPRISE MODELS
+// ============================================================================
+
+model TransportVehicle {
+  id              String   @id @default(cuid())
+  busNumber       String   @unique @map("bus_number")
+  fleetCode       String   @map("fleet_code")
+  type            String   @default("52-Seater Coach")
+  capacity        Int      @default(52)
+  driver          String?
+  driverPhone     String?  @map("driver_phone")
+  routeName       String?  @map("route_name")
+  depot           String   @default("Campus Central Bus Bay")
+  fuelType        String   @default("Diesel (BS-VI)") @map("fuel_type")
+  fitnessExpiry   String?  @map("fitness_expiry")
+  insuranceExpiry String?  @map("insurance_expiry")
+  status          String   @default("Active")
+  odometerKm      Int      @default(0) @map("odometer_km")
+  notes           String?  @db.Text
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_vehicles")
+}
+
+model TransportDriver {
+  id               String   @id @default(cuid())
+  name             String
+  phone            String
+  emergencyContact String?  @map("emergency_contact")
+  licenseNumber    String   @unique @map("license_number")
+  licenseCategory  String   @default("HMV") @map("license_category")
+  licenseExpiry    String?  @map("license_expiry")
+  experienceYears  Int      @default(5) @map("experience_years")
+  assignedBus      String?  @map("assigned_bus")
+  shift            String   @default("Morning & Evening (06:30 AM - 06:30 PM)")
+  status           String   @default("Active")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_drivers")
+}
+
+model TransportPass {
+  id          String   @id @default(cuid())
+  studentName String   @map("student_name")
+  regNo       String   @map("reg_no")
+  rollNumber  String   @map("roll_number")
+  department  String?
+  semester    String?
+  routeName   String   @map("route_name")
+  stopName    String   @map("stop_name")
+  fareAmount  Float    @default(15000) @map("fare_amount")
+  feePaid     Boolean  @default(true) @map("fee_paid")
+  status      String   @default("Active")
+  validUntil  String?  @map("valid_until")
+  qrCode      String?  @map("qr_code")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([rollNumber])
+  @@map("transport_passes")
+}
+
+model TransportTrip {
+  id               String   @id @default(cuid())
+  tripName         String   @map("trip_name")
+  routeNumber      String?  @map("route_number")
+  routeName        String   @map("route_name")
+  busNumber        String   @map("bus_number")
+  driverName       String   @map("driver_name")
+  shift            String?
+  departureTime    String   @map("departure_time")
+  estimatedArrival String?  @map("estimated_arrival")
+  actualArrival    String?  @map("actual_arrival")
+  status           String   @default("Scheduled")
+  delayMinutes     Int      @default(0) @map("delay_minutes")
+  delayReason      String?  @map("delay_reason") @db.Text
+  passengersCount  Int      @default(0) @map("passengers_count")
+  date             String
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_trips")
+}
+
+model TransportTelemetry {
+  id               String   @id @default(cuid())
+  vehicleNumber    String   @unique @map("vehicle_number")
+  fleetCode        String   @map("fleet_code")
+  currentSpeed     Int      @default(0) @map("current_speed")
+  speedLimit       Int      @default(60) @map("speed_limit")
+  fuelLevelPercent Int      @default(80) @map("fuel_level_percent")
+  engineTemp       Int      @default(85) @map("engine_temp")
+  latitude         Float    @default(20.2961)
+  longitude        Float    @default(85.8245)
+  locationName     String?  @map("location_name")
+  telemetryStatus  String   @default("Live") @map("telemetry_status")
+  lastPingTime     String?  @map("last_ping_time")
+  ignitionOn       Boolean  @default(true) @map("ignition_on")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_telemetry")
+}
+
+model TransportBoarding {
+  id             String   @id @default(cuid())
+  studentName    String   @map("student_name")
+  rollNumber     String   @map("roll_number")
+  routeName      String   @map("route_name")
+  vehicleNumber  String   @map("vehicle_number")
+  stopName       String   @map("stop_name")
+  boardingStatus String   @default("Boarded") @map("boarding_status")
+  boardingTime   String   @default("--:--") @map("boarding_time")
+  date           String
+  qrVerified     Boolean  @default(true) @map("qr_verified")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([rollNumber])
+  @@index([date])
+  @@map("transport_boarding")
+}
+
+model TransportMaintenance {
+  id              String   @id @default(cuid())
+  busNumber       String   @map("bus_number")
+  fleetCode       String   @map("fleet_code")
+  lastServiceDate String?  @map("last_service_date")
+  nextServiceDue  String?  @map("next_service_due")
+  odometerKm      Int      @default(0) @map("odometer_km")
+  category        String
+  description     String   @db.Text
+  serviceProvider String?  @map("service_provider")
+  cost            Float    @default(0)
+  status          String   @default("Scheduled")
+  isOverdue       Boolean  @default(false) @map("is_overdue")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_maintenance")
+}
+
+model TransportFuelLog {
+  id             String   @id @default(cuid())
+  date           String
+  busNumber      String   @map("bus_number")
+  fleetCode      String   @map("fleet_code")
+  driverName     String   @map("driver_name")
+  fuelType       String   @default("Diesel (BS-VI)") @map("fuel_type")
+  quantityLitres Float    @map("quantity_litres")
+  pricePerLitre  Float    @map("price_per_litre")
+  totalCost      Float    @map("total_cost")
+  odometerKm     Int      @default(0) @map("odometer_km")
+  bunkName       String?  @map("bunk_name")
+  receiptNo      String?  @map("receipt_no")
+  status         String   @default("Approved")
+  notes          String?  @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_fuel_logs")
+}
+
+model TransportFeeRecord {
+  id          String   @id @default(cuid())
+  studentName String   @map("student_name")
+  rollNumber  String   @map("roll_number")
+  routeName   String   @map("route_name")
+  semester    String
+  feeAmount   Float    @map("fee_amount")
+  paidAmount  Float    @default(0) @map("paid_amount")
+  dues        Float    @default(0)
+  dueDate     String   @map("due_date")
+  status      String   @default("Pending")
+  receiptNo   String?  @map("receipt_no")
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([rollNumber])
+  @@map("transport_fee_records")
+}
+
+model TransportCompliance {
+  id               String   @id @default(cuid())
+  busNumber        String   @unique @map("bus_number")
+  fleetCode        String   @map("fleet_code")
+  registrationDate String?  @map("registration_date")
+  fitnessExpiry    String?  @map("fitness_expiry")
+  insurancePolicy  String?  @map("insurance_policy")
+  insuranceExpiry  String?  @map("insurance_expiry")
+  pucNumber        String?  @map("puc_number")
+  pucExpiry        String?  @map("puc_expiry")
+  permitNumber     String?  @map("permit_number")
+  permitExpiry     String?  @map("permit_expiry")
+  roadTaxStatus    String   @default("Paid (Annual)") @map("road_tax_status")
+  status           String   @default("Compliant")
+  daysRemaining    Int      @default(90) @map("days_remaining")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_compliance")
+}
+
+model TransportComplaint {
+  id              String    @id @default(cuid())
+  studentName     String    @map("student_name")
+  rollNumber      String    @map("roll_number")
+  routeName       String    @map("route_name")
+  busNumber       String?   @map("bus_number")
+  category        String
+  priority        String    @default("Medium")
+  title           String
+  description     String    @db.Text
+  submittedDate   String    @map("submitted_date")
+  status          String    @default("In Review")
+  assignedStaff   String?   @map("assigned_staff")
+  resolutionNotes String?   @map("resolution_notes") @db.Text
+  resolvedAt      DateTime? @map("resolved_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@map("transport_complaints")
+}
+
+model TransportAccident {
+  id                  String   @id @default(cuid())
+  referenceNo         String   @unique @map("reference_no")
+  busNumber           String   @map("bus_number")
+  routeName           String?  @map("route_name")
+  driverName          String?  @map("driver_name")
+  date                String
+  time                String
+  location            String
+  category            String
+  severity            String   @default("Low")
+  description         String   @db.Text
+  immediateResponse   String?  @map("immediate_response") @db.Text
+  emergencyAssistance String?  @map("emergency_assistance")
+  responsibleOfficial String?  @map("responsible_official")
+  investigationStatus String   @default("Under Investigation") @map("investigation_status")
+  followUpAction      String?  @map("follow_up_action") @db.Text
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_accidents")
+}
+
+model TransportParking {
+  id              String   @id @default(cuid())
+  bayNumber       String   @unique @map("bay_number")
+  busNumber       String?  @map("bus_number")
+  fleetCode       String?  @map("fleet_code")
+  type            String   @default("52-Seater Coach")
+  status          String   @default("Available")
+  assignedDriver  String?  @map("assigned_driver")
+  assignedDate    String?  @map("assigned_date")
+  plugInCharging  Boolean  @default(false) @map("plug_in_charging")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_parking")
+}
+
+model TransportStaffAttendance {
+  id              String   @id @default(cuid())
+  staffName       String   @map("staff_name")
+  designation     String
+  licenseCategory String?  @map("license_category")
+  assignedBus     String?  @map("assigned_bus")
+  shift           String
+  status          String   @default("Present On Duty")
+  checkInTime     String?  @map("check_in_time")
+  checkOutTime    String?  @map("check_out_time")
+  availability    String   @default("On Route")
+  date            String
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([date])
+  @@map("transport_staff_attendance")
+}
+
+model TransportNotification {
+  id          String   @id @default(cuid())
+  title       String
+  targetGroup String   @map("target_group")
+  category    String
+  publishDate String   @map("publish_date")
+  expiryDate  String?  @map("expiry_date")
+  priority    String   @default("General")
+  status      String   @default("Published")
+  content     String   @db.Text
+  author      String
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_notifications")
+}
+
+model TransportRequest {
+  id             String    @id @default(cuid())
+  type           String
+  studentName    String    @map("student_name")
+  rollNumber     String    @map("roll_number")
+  currentRoute   String?   @map("current_route")
+  requestedRoute String?   @map("requested_route")
+  requestedStop  String?   @map("requested_stop")
+  reason         String    @db.Text
+  requestDate    String    @map("request_date")
+  status         String    @default("Pending Review")
+  reviewNotes    String?   @map("review_notes") @db.Text
+  reviewedBy     String?   @map("reviewed_by")
+  reviewedAt     DateTime? @map("reviewed_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([rollNumber])
+  @@map("transport_requests")
+}
+
+model TransportSafetyInspection {
+  id             String   @id @default(cuid())
+  busNumber      String   @map("bus_number")
+  fleetCode      String   @map("fleet_code")
+  inspectionDate String   @map("inspection_date")
+  inspector      String
+  score          String   @default("95%")
+  status         String   @default("Compliant")
+  findings       String?  @db.Text
+  followUpDate   String?  @map("follow_up_date")
+  checklist      Json?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_safety_inspections")
+}
+
+model TransportSchedule {
+  id                  String   @id @default(cuid())
+  title               String
+  category            String
+  time                String
+  routesActive        String   @map("routes_active")
+  busesDeployed       Int      @default(5) @map("buses_deployed")
+  studentsTransported Int      @default(0) @map("students_transported")
+  frequency           String
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_schedules")
+}
+
+model TransportInventory {
+  id            String   @id @default(cuid())
+  name          String
+  category      String
+  inStock       Int      @default(0) @map("in_stock")
+  minStock      Int      @default(2) @map("min_stock")
+  condition     String   @default("New")
+  location      String?
+  unitCost      Float    @default(0) @map("unit_cost")
+  supplier      String?
+  alertLowStock Boolean  @default(false) @map("alert_low_stock")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_inventory")
+}
+
+model TransportPolicy {
+  id          String   @id @default(cuid())
+  category    String
+  title       String
+  description String   @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("transport_policies")
+}
+
+model TransportPermission {
+  id                String   @id @default(cuid())
+  role              String
+  section           String
+  canView           Boolean  @default(true) @map("can_view")
+  canCreate         Boolean  @default(false) @map("can_create")
+  canEdit           Boolean  @default(false) @map("can_edit")
+  canUpdate         Boolean  @default(false) @map("can_update")
+  canDelete         Boolean  @default(false) @map("can_delete")
+  canExport         Boolean  @default(true) @map("can_export")
+  canManageSettings Boolean  @default(false) @map("can_manage_settings")
+  updatedBy         String?  @map("updated_by")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@unique([role, section])
+  @@map("transport_permissions")
+}

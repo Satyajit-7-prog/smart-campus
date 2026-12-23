@@ -1,0 +1,620 @@
+/* Enterprise CSS for Admissions Directorate Portal */
+
+:root {
+  --adm-navy: #0f172a;
+  --adm-blue-primary: #0284c7;
+  --adm-blue-active: #2563eb;
+  --adm-blue-light: #f0f9ff;
+  --adm-border: #e2e8f0;
+  --adm-text-main: #0f172a;
+  --adm-text-muted: #64748b;
+  --adm-bg-surface: #ffffff;
+  --adm-bg-page: #f8fafc;
+}
+
+.admissions-portal-wrap {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 20px 28px 40px;
+  color: var(--adm-text-main);
+  font-family: inherit;
+}
+
+/* Officer Dossier Banner */
+.adm-officer-banner {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 16px 22px;
+  margin-bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+.adm-officer-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.adm-officer-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(37, 99, 235, 0.25);
+  border: 1.5px solid rgba(59, 130, 246, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #60a5fa;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.adm-officer-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-officer-sub {
+  margin: 3px 0 0;
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.adm-officer-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adm-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.adm-badge-pill.dark {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.adm-badge-pill.green {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* KPI Summary Cards Grid */
+.adm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.adm-kpi-card {
+  background: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.adm-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.07);
+}
+
+.adm-kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--adm-blue-primary);
+}
+
+.adm-kpi-card.blue::before { background: #0284c7; }
+.adm-kpi-card.teal::before { background: #0d9488; }
+.adm-kpi-card.amber::before { background: #d97706; }
+.adm-kpi-card.rose::before { background: #e11d48; }
+.adm-kpi-card.green::before { background: #059669; }
+.adm-kpi-card.violet::before { background: #7c3aed; }
+.adm-kpi-card.indigo::before { background: #4f46e5; }
+.adm-kpi-card.cyan::before { background: #0891b2; }
+
+.adm-kpi-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.adm-kpi-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--adm-text-muted);
+  letter-spacing: 0.03em;
+}
+
+.adm-kpi-icon-wrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+}
+
+.adm-kpi-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--adm-text-main);
+  margin-top: 8px;
+  line-height: 1.1;
+}
+
+.adm-kpi-foot {
+  font-size: 0.72rem;
+  margin-top: 6px;
+  color: var(--adm-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Standard Section Box */
+.adm-panel-box {
+  background: var(--adm-bg-surface);
+  border: 1px solid var(--adm-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  margin-bottom: 22px;
+}
+
+.adm-panel-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #ffffff;
+}
+
+.adm-panel-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--adm-text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-panel-desc {
+  margin: 3px 0 0;
+  font-size: 0.74rem;
+  color: var(--adm-text-muted);
+}
+
+.adm-panel-body {
+  padding: 20px;
+}
+
+/* Filter Controls Toolbar */
+.adm-filter-bar {
+  background: #ffffff;
+  border: 1px solid var(--adm-border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.adm-search-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 260px;
+}
+
+.adm-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.adm-search-input {
+  width: 100%;
+  padding: 8px 14px 8px 36px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.84rem;
+  outline: none;
+  background: #ffffff;
+  transition: border-color 0.15s ease;
+  box-sizing: border-box;
+}
+
+.adm-search-input:focus {
+  border-color: var(--adm-blue-primary);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+}
+
+.adm-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.adm-select-control {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.85rem;
+  background: #ffffff;
+  color: #1e293b;
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  min-height: 40px;
+}
+
+.adm-select-control:focus {
+  border-color: var(--adm-blue-primary);
+}
+
+/* Master Tables */
+.adm-table-wrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.adm-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.83rem;
+}
+
+.adm-data-table thead th {
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 700;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--adm-border);
+  white-space: nowrap;
+}
+
+.adm-data-table tbody tr {
+  border-bottom: 1px solid #f1f5f9;
+  transition: background-color 0.15s ease;
+}
+
+.adm-data-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.adm-data-table td {
+  padding: 13px 14px;
+  vertical-align: middle;
+}
+
+/* Action Buttons */
+.adm-btn-primary {
+  padding: 8px 14px;
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.15s ease, transform 0.1s;
+}
+
+.adm-btn-primary:hover {
+  background: #0369a1;
+}
+
+.adm-btn-secondary {
+  padding: 7px 12px;
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.adm-btn-secondary:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.adm-btn-success {
+  padding: 6px 12px;
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.adm-btn-success:hover {
+  background: #dcfce7;
+}
+
+.adm-btn-danger {
+  padding: 6px 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.adm-btn-danger:hover {
+  background: #fee2e2;
+}
+
+/* Status Badges */
+.adm-status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.adm-status-tag.enrolled { background: #f0fdfa; color: #0f766e; border: 1px solid #99f6e4; }
+.adm-status-tag.verified { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+.adm-status-tag.eligible { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.adm-status-tag.selected { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+.adm-status-tag.applied { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.adm-status-tag.under_review { background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; }
+.adm-status-tag.documents_pending { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.adm-status-tag.offer_accepted { background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc; }
+.adm-status-tag.rejected { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+/* Progress Funnel List */
+.adm-funnel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.adm-funnel-item {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.adm-funnel-bar-bg {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 9999px;
+  overflow: hidden;
+  margin: 8px 0 6px;
+}
+
+.adm-funnel-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+/* Modals & Overlays */
+.adm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999999;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.adm-modal-card {
+  background: #ffffff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  border: 1px solid #e2e8f0;
+}
+
+.adm-modal-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.adm-modal-body {
+  padding: 24px;
+}
+
+.adm-modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  background: #f8fafc;
+}
+
+/* Simulated Document Preview Frame */
+.adm-doc-preview-frame {
+  background: #f8fafc;
+  border: 2px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  position: relative;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.adm-doc-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-25deg);
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: rgba(148, 163, 184, 0.15);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Checklist step items */
+.adm-step-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  margin-bottom: 8px;
+}
+
+.adm-step-number {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.adm-step-item.completed {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+
+.adm-step-item.completed .adm-step-number {
+  background: #10b981;
+  color: #ffffff;
+}
+
+/* Calendar month grid */
+.adm-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.adm-cal-day-header {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+  padding: 6px 0;
+}
+
+.adm-cal-cell {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  min-height: 80px;
+  padding: 6px;
+  font-size: 0.75rem;
+  position: relative;
+}
+
+.adm-cal-cell.today {
+  border-color: #0284c7;
+  background: #f0f9ff;
+}
+
+.adm-cal-event-pill {
+  font-size: 0.65rem;
+  padding: 2px 5px;
+  border-radius: 4px;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+}

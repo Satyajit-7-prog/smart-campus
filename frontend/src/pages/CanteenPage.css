@@ -1,0 +1,299 @@
+/* ==========================================================================
+   STUDENT CANTEEN PORTAL STYLES (APNA CAMPUS ENTERPRISE ERP)
+   ========================================================================== */
+
+.canteen-student-page {
+  animation: fadeInPage 0.25s ease-out;
+  padding: 1.25rem 0.5rem;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+@keyframes fadeInPage {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Banner */
+.student-canteen-banner {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  border-radius: 16px;
+  padding: 1.5rem 1.75rem;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid #334155;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.2);
+}
+
+.student-profile-chip {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.avatar-chip {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 2px solid #38bdf8;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.student-welcome-name {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+
+.student-meta-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  margin-top: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.canteen-balance-card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  padding: 0.85rem 1.25rem;
+  text-align: right;
+  min-width: 220px;
+}
+
+.balance-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  display: block;
+}
+
+.balance-amount {
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: #38bdf8;
+  line-height: 1.1;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.btn-pay-balance-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #38bdf8;
+  color: #0f172a;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-pay-balance-sm:hover {
+  background: #7dd3fc;
+  transform: translateY(-1px);
+}
+
+/* Tabs */
+.student-canteen-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 2px solid #e2e8f0;
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.canteen-nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.15rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #64748b;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.canteen-nav-tab:hover {
+  color: #0284c7;
+}
+
+.canteen-nav-tab.active {
+  color: #0284c7;
+  border-bottom-color: #0284c7;
+}
+
+.tab-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.15rem 0.45rem;
+  border-radius: 10px;
+}
+
+.tab-badge.amber { background: #fef3c7; color: #b45309; }
+.tab-badge.green { background: #dcfce7; color: #15803d; }
+.tab-badge.blue { background: #dbeafe; color: #1d4ed8; }
+
+/* Meal Status Widgets */
+.meal-status-widget {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.15rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.meal-status-widget .widget-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+}
+
+/* Application overview card */
+.app-status-overview-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.empty-application-state {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 3rem 1.5rem;
+  border: 1px dashed #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Active sub card */
+.active-sub-card {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+  border: 1.5px solid #86efac;
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.08);
+}
+
+/* Formula Breakdown Card (Section 9.2) */
+.canteen-fee-formula-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 1.5rem;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.formula-boxes-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.formula-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  flex: 1;
+  min-width: 140px;
+  text-align: center;
+}
+
+.formula-box.highlight {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.formula-box.alert {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.formula-box.cleared {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.formula-operator {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #94a3b8;
+  padding: 0 0.25rem;
+}
+
+.box-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748b;
+  display: block;
+}
+
+.box-val {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #0f172a;
+  display: block;
+  margin: 0.2rem 0;
+}
+
+.box-val.amber { color: #d97706; }
+.box-val.emerald { color: #16a34a; }
+.box-val.red { color: #dc2626; }
+
+.box-sub {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  display: block;
+}
+
+.btn-order-dish {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.4rem 0.85rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-order-dish:hover {
+  background: #0369a1;
+  transform: translateY(-1px);
+}

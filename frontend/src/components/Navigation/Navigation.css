@@ -1,0 +1,1754 @@
+/* ==============================================================================
+   Apna Campus ERP — Universal Navigation & Layout System (Navigation.css)
+   Clean, modern, responsive architecture across all 15+ portals & roles.
+   ============================================================================== */
+
+:root {
+  --topbar-height: 3.75rem;
+  --breadcrumb-height: 2.5rem;
+  --sidebar-expanded-width: 17rem;
+  --sidebar-collapsed-width: 4.5rem;
+  --sidebar-width: var(--sidebar-expanded-width);
+  --sidebar-bg: #071124;
+  --sidebar-bg-dark: #0b1830;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-text: #94a3b8;
+  --sidebar-text-hover: #ffffff;
+  --sidebar-active-bg: #2563eb;
+  --sidebar-active-text: #ffffff;
+  --content-bg: #f8fafc;
+  --header-bg: #ffffff;
+  --border-color: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+}
+
+.apna-app-layout.sidebar-open {
+  --sidebar-width: var(--sidebar-expanded-width);
+}
+
+.apna-app-layout.sidebar-closed {
+  --sidebar-width: 0rem;
+}
+
+/* Master Layout Container */
+.apna-app-layout {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  background: var(--content-bg);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.campus-portal-wrapper {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   1. GLOBAL TOP BAR
+   ───────────────────────────────────────────────────────────── */
+.apna-topbar {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-width);
+  right: 0;
+  height: var(--topbar-height);
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border-color);
+  z-index: 100;
+  transition: left 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  box-sizing: border-box;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.apna-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.apna-hamburger-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: #f8fafc;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1),
+              background-color 0.15s ease,
+              border-color 0.15s ease,
+              color 0.15s ease;
+  user-select: none;
+  touch-action: manipulation;
+  will-change: transform;
+}
+
+.apna-hamburger-btn:hover {
+  background: #e2e8f0;
+  color: #1e40af;
+  border-color: #cbd5e1;
+}
+
+.apna-hamburger-btn:active {
+  transform: scale(0.92);
+  transition-duration: 0.05s !important;
+}
+
+.apna-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  user-select: none;
+}
+
+.apna-topbar-logo {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+}
+
+.apna-topbar-brand-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.apna-topbar-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #0f172a;
+}
+
+.apna-topbar-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #2563eb;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.apna-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.apna-notification-trigger {
+  position: relative;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  color: #475569;
+  background: #ffffff;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.15s ease,
+              color 0.15s ease,
+              border-color 0.15s ease,
+              box-shadow 0.18s ease;
+  user-select: none;
+  touch-action: manipulation;
+  will-change: transform;
+}
+
+.apna-notification-trigger:hover {
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  background: #eff6ff;
+  transform: scale(1.08);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2);
+}
+
+.apna-notification-trigger:hover svg {
+  animation: campusBellWiggle 0.6s ease-in-out;
+}
+
+.apna-notification-trigger:active {
+  transform: scale(0.92);
+  transition-duration: 0.05s !important;
+}
+
+.apna-notification-trigger:focus-visible {
+  outline: 3px solid rgba(59, 130, 246, 0.35);
+  outline-offset: 2px;
+}
+
+.apna-notification-count {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  background: #dc2626;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 13px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.4);
+  animation: campusPulseGlow 2.5s infinite;
+}
+
+.apna-user-pill-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 4px 4px;
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1),
+              background-color 0.15s ease,
+              border-color 0.15s ease;
+  user-select: none;
+  touch-action: manipulation;
+  will-change: transform;
+}
+
+.apna-user-pill-btn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.apna-user-pill-btn:active {
+  transform: scale(0.97);
+  transition-duration: 0.05s !important;
+}
+
+.apna-user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.apna-user-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.2;
+}
+
+.apna-user-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f172a;
+  max-width: 140px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apna-user-role {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #2563eb;
+  text-transform: uppercase;
+}
+
+/* User Menu Popover */
+
+/* Language Dropdown Menu */
+.apna-lang-menu {
+  position: absolute;
+  top: calc(var(--topbar-height) + 6px);
+  right: 0;
+  width: auto;
+  min-width: 160px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+  padding: 6px;
+  z-index: 220;
+  animation: apna-fade-in 0.15s ease-out;
+}
+
+.apna-lang-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+}
+
+.apna-lang-menu-item:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.apna-lang-menu-item.active {
+  background: #eff6ff;
+  color: #2563eb;
+  font-weight: 700;
+}
+
+.apna-user-menu {
+  position: absolute;
+  top: calc(var(--topbar-height) + 6px);
+  right: 1.25rem;
+  width: auto;
+  min-width: 230px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+  padding: 6px;
+  z-index: 200;
+  animation: apna-fade-in 0.15s ease-out;
+}
+
+.apna-user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 14px;
+  border: none;
+  background: transparent;
+  color: #334155;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+}
+
+.apna-user-menu-item:hover {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.apna-user-menu-item.logout {
+  color: #dc2626;
+  border: none;
+  margin: 0;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+
+.apna-user-menu-item.logout:hover {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   2. BREADCRUMB ROW
+   ───────────────────────────────────────────────────────────── */
+.apna-app-layout.no-breadcrumbs {
+  --breadcrumb-height: 0px;
+}
+
+.apna-app-layout.no-breadcrumbs .apna-breadcrumb-bar {
+  position: fixed;
+  top: var(--topbar-height);
+  left: var(--sidebar-width);
+  right: 0;
+  height: var(--breadcrumb-height);
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  z-index: 90;
+  transition: left 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  box-sizing: border-box;
+}
+
+.apna-breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.apna-breadcrumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.apna-breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: inherit;
+  font-family: inherit;
+  cursor: default;
+  transition: color 0.15s ease;
+}
+
+button.apna-breadcrumb-item {
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+  will-change: transform;
+}
+
+button.apna-breadcrumb-item:hover {
+  color: #2563eb;
+  background: #f1f5f9;
+}
+
+button.apna-breadcrumb-item:active {
+  transform: scale(0.96);
+  transition-duration: 0.05s !important;
+}
+
+.apna-breadcrumb-item.active {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.apna-breadcrumb-separator {
+  color: #cbd5e1;
+  font-size: 0.75rem;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   3. STRUCTURAL BODY & SIDEBAR
+   ───────────────────────────────────────────────────────────── */
+.apna-layout-body {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.apna-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  height: 100vh;
+  height: 100dvh;
+  width: var(--sidebar-width);
+  background: linear-gradient(180deg, #071124 0%, #0b1830 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  overscroll-behavior: contain;
+  transform: translateX(-100%);
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s ease,
+    visibility 0.24s;
+}
+
+/* Open state on Desktop */
+@media (min-width: 1025px) {
+  .apna-app-layout.sidebar-open .apna-sidebar,
+  .apna-sidebar.desktop-open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    opacity: 1;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .apna-app-layout.sidebar-closed .apna-sidebar,
+  .apna-sidebar.desktop-closed {
+    transform: translateX(-100%);
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: none;
+  }
+}
+
+.apna-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.apna-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+
+/* Sidebar Top Identity Header */
+.apna-sidebar-header {
+  height: var(--topbar-height);
+  min-height: var(--topbar-height);
+  padding: 0 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.apna-sidebar-brand-btn {
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  border-radius: 8px;
+  transition: opacity 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.apna-sidebar-brand-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-1px);
+}
+
+.apna-sidebar-brand-btn:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.apna-sidebar-logo-frame {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.apna-sidebar-logo {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+}
+
+.apna-sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: opacity 0.15s ease;
+}
+
+.apna-sidebar-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apna-sidebar-subtitle {
+  font-size: 0.7rem;
+  color: #60a5fa;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+/* Navigation List */
+.apna-sidebar-nav {
+  padding: 0.75rem 0.625rem;
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+.apna-sidebar-section {
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+.apna-sidebar-section-title {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 6px 10px;
+  margin: 0;
+  line-height: 1.35;
+  flex: 1;
+  transition: color 0.15s ease;
+}
+
+.apna-sidebar-section-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: rgba(100, 116, 139, 0.08);
+  border: 1px solid rgba(100, 116, 139, 0.18);
+  padding: 1px 0;
+  margin-bottom: 4px;
+  cursor: pointer;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1);
+  user-select: none;
+  touch-action: manipulation;
+  will-change: transform;
+}
+
+.apna-sidebar-section-toggle:hover {
+  background: rgba(100, 116, 139, 0.16);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.apna-sidebar-section-toggle:active {
+  transform: scale(0.985);
+  transition-duration: 0.05s !important;
+}
+
+.apna-sidebar-section-toggle:hover .apna-sidebar-section-title {
+  color: #cbd5e1;
+}
+
+.apna-sidebar-section-chevron {
+  color: #64748b;
+  padding-right: 10px;
+  display: flex;
+  align-items: center;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.apna-sidebar-section-toggle:hover .apna-sidebar-section-chevron {
+  color: #cbd5e1;
+}
+
+.apna-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9.5px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.15s ease,
+              border-color 0.15s ease,
+              transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1),
+              box-shadow 0.15s ease;
+  position: relative;
+  box-sizing: border-box;
+  user-select: none;
+  touch-action: manipulation;
+  will-change: transform;
+  outline: none;
+}
+
+.apna-sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  transform: translateX(3px);
+}
+
+.apna-sidebar-item:active {
+  transform: scale(0.97) translateX(1px);
+  background: rgba(255, 255, 255, 0.14);
+  transition-duration: 0.05s !important;
+}
+
+.apna-sidebar-item.active {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+  transform: translateX(0);
+}
+
+.apna-sidebar-item.active:hover {
+  background: #1d4ed8 !important;
+  transform: translateX(2px);
+}
+
+.apna-sidebar-item.active:active {
+  transform: scale(0.975);
+  transition-duration: 0.05s !important;
+}
+
+@keyframes apnaSubmenuSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.apna-sidebar-section .apna-sidebar-item {
+  animation: apnaSubmenuSlideDown 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.apna-sidebar-item-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s ease;
+}
+
+.apna-sidebar-item:hover .apna-sidebar-item-icon {
+  transform: scale(1.12);
+  color: #60a5fa;
+}
+
+.apna-sidebar-item.active .apna-sidebar-item-icon {
+  transform: scale(1.06);
+  color: #ffffff;
+}
+
+.apna-sidebar-item-label {
+  flex: 1;
+  white-space: normal;
+  line-height: 1.25;
+  word-break: break-word;
+  transition: opacity 0.15s ease;
+}
+
+.apna-sidebar-badge {
+  margin-left: auto;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.apna-sidebar-badge.danger {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.apna-sidebar-badge.warning {
+  background: #d97706;
+  color: #ffffff;
+}
+
+.apna-sidebar-badge.success {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+/* Sidebar Footer / User identity card */
+.apna-sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.apna-sidebar-role-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+}
+
+.apna-sidebar-role-kicker {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #60a5fa;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.apna-sidebar-role-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   4. MAIN WORKSPACE & PAGE HEADER
+   ───────────────────────────────────────────────────────────── */
+.apna-main-workspace {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--sidebar-width);
+  margin-top: calc(var(--topbar-height) + var(--breadcrumb-height));
+  height: calc(100vh - (var(--topbar-height) + var(--breadcrumb-height)));
+  height: calc(100dvh - (var(--topbar-height) + var(--breadcrumb-height)));
+  min-height: calc(100vh - (var(--topbar-height) + var(--breadcrumb-height)));
+  width: calc(100% - var(--sidebar-width));
+  padding: 1.5rem 2rem 3rem;
+  background: var(--content-bg);
+  box-sizing: border-box;
+  transition: margin-left 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+              width 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
+}
+
+.apna-page-content {
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.apna-page-content {
+  width: 100%;
+  animation: campusFadeIn 0.2s ease-out;
+}
+
+.apna-app-layout.no-breadcrumbs .apna-main-workspace {
+  margin-top: var(--topbar-height);
+  height: calc(100vh - var(--topbar-height));
+  height: calc(100dvh - var(--topbar-height));
+  min-height: calc(100vh - var(--topbar-height));
+}
+
+.apna-main-workspace::-webkit-scrollbar {
+  width: 8px;
+}
+
+.apna-main-workspace::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.apna-main-workspace::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.5);
+  border-radius: 4px;
+}
+
+.apna-main-workspace::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.75);
+}
+
+.apna-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.apna-page-title-group h1 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.apna-page-title-group p {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin: 4px 0 0;
+}
+
+.apna-page-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   6. RESPONSIVE MOBILE DRAWER (<= 1024px)
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .apna-topbar {
+    left: 0 !important;
+  }
+
+  .apna-breadcrumb-bar {
+    left: 0 !important;
+  }
+
+  .apna-sidebar {
+    top: 0;
+    bottom: 0;
+    height: 100vh;
+    height: 100dvh;
+    width: min(85vw, 18rem) !important;
+    z-index: 1000;
+    transform: translateX(-100%);
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: none;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.2s ease,
+      visibility 0.25s;
+  }
+
+  .apna-sidebar.mobile-open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    opacity: 1;
+    box-shadow: 12px 0 40px rgba(2, 6, 23, 0.6);
+  }
+
+  .apna-main-workspace {
+    margin-left: 0 !important;
+    width: 100% !important;
+    padding: 1rem 1rem 2.5rem;
+    height: calc(100vh - (var(--topbar-height) + var(--breadcrumb-height)));
+    height: calc(100dvh - (var(--topbar-height) + var(--breadcrumb-height)));
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .apna-app-layout.no-breadcrumbs .apna-main-workspace {
+    margin-top: var(--topbar-height);
+    height: calc(100vh - var(--topbar-height));
+    height: calc(100dvh - var(--topbar-height));
+  }
+
+  .apna-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(2px);
+    z-index: 999;
+    animation: apna-fade-in 0.2s ease-out;
+  }
+
+  .apna-topbar-brand-info {
+    display: none;
+  }
+
+  .apna-user-meta {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --topbar-height: 52px;
+    --breadcrumb-height: 36px;
+  }
+  .apna-topbar {
+    padding: 0 0.75rem;
+  }
+  .apna-topbar-left {
+    gap: 8px;
+  }
+  .apna-topbar-logo {
+    height: 28px;
+  }
+  .apna-topbar-title {
+    font-size: 0.85rem;
+  }
+  .apna-main-workspace {
+    padding: 0.75rem 0.65rem 2.5rem !important;
+  }
+  .apna-breadcrumb-row {
+    padding: 0 0.75rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .apna-breadcrumb-row::-webkit-scrollbar {
+    display: none;
+  }
+  .apna-sidebar {
+    width: min(290px, 86vw) !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .apna-topbar-badge {
+    display: none;
+  }
+  .apna-user-pill-btn span {
+    display: none;
+  }
+  .apna-user-pill-btn {
+    padding: 3px;
+  }
+}
+
+@keyframes apna-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   7. NORMALIZATION OF LEGACY CONFLICTING STYLES
+   ───────────────────────────────────────────────────────────── */
+/* Ensure no legacy portal header or layout breaks the unified positioning */
+.apna-app-layout .hod-header,
+.apna-app-layout .admin-header,
+.apna-app-layout .erp-header,
+.apna-app-layout .campus-os-header,
+.apna-app-layout .accounts-header,
+.apna-app-layout .mgmt-header,
+.apna-app-layout .canteen-header,
+.apna-app-layout .hostel-header {
+  display: none !important;
+}
+
+.apna-app-layout .hod-sidebar,
+.apna-app-layout .admin-sidebar,
+.apna-app-layout .erp-sidebar,
+.apna-app-layout .campus-os-sidebar,
+.apna-app-layout .accounts-sidebar,
+.apna-app-layout .mgmt-sidebar,
+.apna-app-layout .canteen-sidebar,
+.apna-app-layout .hostel-sidebar {
+  display: none !important;
+}
+
+.apna-app-layout .hod-layout,
+.apna-app-layout .admin-layout,
+.apna-app-layout .erp-exam-layout,
+.apna-app-layout .campus-os-container,
+.apna-app-layout .mgmt-layout {
+  display: block !important;
+  width: 100% !important;
+  min-height: auto !important;
+  grid-template-columns: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.apna-app-layout .hod-main,
+.apna-app-layout .admin-main,
+.apna-app-layout .erp-main-content,
+.apna-app-layout .campus-os-main,
+.apna-app-layout .mgmt-main {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   8. SIDEBAR CLOSE BUTTON & LOGOUT CONFIRMATION MODAL
+   ───────────────────────────────────────────────────────────── */
+.apna-sidebar-close-btn {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #ffffff;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease;
+}
+
+.apna-sidebar-close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.apna-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  box-sizing: border-box;
+  animation: apna-modal-fade-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.apna-modal-container {
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.2), 0 10px 10px -5px rgba(15, 23, 42, 0.1);
+  border: 1px solid var(--border-color);
+  max-width: 440px;
+  width: 100%;
+  padding: 1.75rem;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: apna-modal-scale-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.apna-modal-close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.apna-modal-close-btn:hover {
+  background: #f1f5f9;
+  color: var(--text-primary);
+}
+
+.apna-modal-icon-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.apna-modal-icon-badge.danger {
+  background: #fee2e2;
+  color: #dc2626;
+  border: 2px solid #fecaca;
+}
+
+.apna-modal-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 0.5rem 0;
+  letter-spacing: -0.01em;
+}
+
+.apna-modal-desc {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  margin: 0 0 1.5rem 0;
+  line-height: 1.45;
+}
+
+.apna-modal-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.apna-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.apna-btn-secondary {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.apna-btn-secondary:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.apna-btn-danger {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+  box-shadow: 0 2px 4px rgba(220, 38, 38, 0.2);
+}
+
+.apna-btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.apna-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes apna-modal-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes apna-modal-scale-in {
+  from {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+/* ─────────────────────────────────────────────────────────────
+   GLOBAL TOPBAR & SIDEBAR MODERN ENHANCEMENTS
+   ───────────────────────────────────────────────────────────── */
+.apna-topbar-center {
+  flex: 1;
+  max-width: 480px;
+  margin: 0 1.5rem;
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .apna-topbar-center {
+    display: none;
+  }
+}
+
+.apna-global-search {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 5px 14px;
+  transition: all 0.2s ease;
+}
+
+.apna-global-search:focus-within {
+  background: #ffffff;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.apna-search-icon {
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.apna-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 0.82rem;
+  color: #0f172a;
+  outline: none;
+}
+
+.apna-search-input::placeholder {
+  color: #94a3b8;
+}
+
+.apna-search-kbd {
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #64748b;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 1px 6px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.apna-notif-dark-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+  white-space: nowrap;
+}
+
+.apna-notif-dark-pill:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 900px) {
+  .apna-notif-dark-pill {
+    display: none;
+  }
+}
+
+.apna-user-avatar-img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #2563eb;
+}
+
+/* Sidebar Online Status Badge & Duty Strip */
+.apna-sidebar-duty-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  padding: 4px 6px;
+}
+
+.apna-sidebar-duty-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.28rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s ease;
+}
+
+.apna-sidebar-duty-chip.active {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #059669;
+}
+
+.apna-sidebar-duty-chip.active:hover {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+}
+
+.apna-sidebar-duty-chip.inactive {
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  color: #b45309;
+}
+
+.apna-sidebar-duty-chip.inactive:hover {
+  background: #fde68a;
+}
+
+.apna-sidebar-duty-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.apna-sidebar-duty-pulse.active {
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: apna-duty-pulse 2s infinite;
+}
+
+.apna-sidebar-duty-pulse.inactive {
+  background: #f59e0b;
+}
+
+@keyframes apna-duty-pulse {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { transform: scale(1.15); box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.apna-sidebar-online-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.28rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: all 0.15s ease;
+}
+
+.apna-sidebar-online-pill.online {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+}
+
+.apna-sidebar-online-pill.offline {
+  background: #fff1f2;
+  color: #e11d48;
+  border: 1px solid #fecdd3;
+}
+
+.apna-sidebar-online-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  padding: 4px 6px;
+}
+
+.apna-status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.apna-status-dot {
+  width: 8px;
+  height: 8px;
+  background: #10b981;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+  animation: pulse-online 2s infinite ease-in-out;
+}
+
+.apna-status-dot.offline {
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+  animation: pulse-offline 2s infinite ease-in-out;
+}
+
+@keyframes pulse-online {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+@keyframes pulse-offline {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+  70% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.apna-status-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #10b981;
+  letter-spacing: 0.02em;
+}
+
+.apna-status-label.offline {
+  color: #ef4444;
+}
+
+.apna-version-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #64748b;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.apna-sidebar-sync-time {
+  font-size: 0.68rem;
+  color: #64748b;
+  padding: 0 6px 10px;
+}
+
+
+/* ==========================================================================
+   GLOBAL DARK THEME SUPPORT ACROSS ALL ROLES & MODULES
+   ========================================================================== */
+html[data-theme="dark"],
+html.dark-mode,
+body.dark-theme {
+  --color-background: #0b1120;
+  --color-surface: #1e293b;
+  --color-surface-hover: #334155;
+  --color-border: #334155;
+  --color-border-subtle: #1e293b;
+  --color-border-strong: #475569;
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-sidebar: #060d1a;
+  --color-sidebar-gradient: linear-gradient(180deg, #060d1a 0%, #0b1730 100%);
+  background-color: #0b1120;
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] body,
+html.dark-mode body {
+  background-color: #0b1120;
+  color: #f8fafc;
+}
+
+/* Header in dark mode */
+html[data-theme="dark"] .apna-topbar,
+html.dark-mode .apna-topbar {
+  background: #0f172a !important;
+  border-bottom-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .apna-topbar-icon-btn,
+html.dark-mode .apna-topbar-icon-btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .apna-topbar-icon-btn:hover,
+html.dark-mode .apna-topbar-icon-btn:hover {
+  background: #334155 !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+html[data-theme="dark"] .apna-search-input,
+html.dark-mode .apna-search-input {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .apna-user-pill-btn,
+html.dark-mode .apna-user-pill-btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .apna-user-name,
+html.dark-mode .apna-user-name {
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .apna-user-menu,
+html[data-theme="dark"] .apna-lang-menu,
+html.dark-mode .apna-user-menu,
+html.dark-mode .apna-lang-menu {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+}
+
+html[data-theme="dark"] .apna-user-menu-item,
+html[data-theme="dark"] .apna-lang-menu-item,
+html.dark-mode .apna-user-menu-item,
+html.dark-mode .apna-lang-menu-item {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .apna-user-menu-item:hover,
+html[data-theme="dark"] .apna-lang-menu-item:hover,
+html.dark-mode .apna-user-menu-item:hover,
+html.dark-mode .apna-lang-menu-item:hover {
+  background: #334155 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .apna-lang-menu-item.active,
+html.dark-mode .apna-lang-menu-item.active {
+  background: rgba(37, 99, 235, 0.25) !important;
+  color: #60a5fa !important;
+}
+
+/* Breadcrumbs in dark mode */
+html[data-theme="dark"] .apna-breadcrumb-bar,
+html.dark-mode .apna-breadcrumb-bar {
+  background: #0f172a !important;
+  border-bottom-color: #1e293b !important;
+}
+
+/* Main workspace & cards */
+html[data-theme="dark"] .apna-main-workspace,
+html[data-theme="dark"] .apna-page-content,
+html[data-theme="dark"] .role-dash-wrapper,
+html[data-theme="dark"] .portal-body,
+html[data-theme="dark"] .fac-portal-wrapper,
+html[data-theme="dark"] .student-portal-container,
+html.dark-mode .apna-main-workspace,
+html.dark-mode .apna-page-content,
+html.dark-mode .role-dash-wrapper,
+html.dark-mode .portal-body,
+html.dark-mode .fac-portal-wrapper,
+html.dark-mode .student-portal-container {
+  background-color: #0b1120 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .dash-card,
+html[data-theme="dark"] .role-hero-banner,
+html[data-theme="dark"] .portal-panel,
+html[data-theme="dark"] .portal-card,
+html[data-theme="dark"] .fac-card,
+html.dark-mode .dash-card,
+html.dark-mode .role-hero-banner,
+html.dark-mode .portal-panel,
+html.dark-mode .portal-card,
+html.dark-mode .fac-card {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .dash-day,
+html.dark-mode .dash-day {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .dash-day:hover,
+html.dark-mode .dash-day:hover {
+  background: #334155;
+  color: #f8fafc;
+}
+
+/* Tables in dark mode */
+html[data-theme="dark"] table,
+html[data-theme="dark"] tr,
+html[data-theme="dark"] td,
+html.dark-mode table,
+html.dark-mode tr,
+html.dark-mode td {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] th,
+html.dark-mode th {
+  background-color: #0f172a !important;
+  color: #94a3b8 !important;
+  border-color: #334155 !important;
+}
+
+/* Inputs and Forms in dark mode */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html.dark-mode input:not([type="checkbox"]):not([type="radio"]),
+html.dark-mode select,
+html.dark-mode textarea {
+  background-color: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
