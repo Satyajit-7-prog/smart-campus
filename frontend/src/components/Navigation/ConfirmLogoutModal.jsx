@@ -83,7 +83,7 @@ export default function ConfirmLogoutModal({
             Confirm Logout
           </h2>
           <p id="confirm-logout-desc" className="apna-modal-desc">
-            Are you sure you want to log out of Apna Campus?
+            Are you sure you want to log out of APNA NEXUS?
           </p>
         </div>
 

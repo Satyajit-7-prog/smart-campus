@@ -1,6 +1,6 @@
-# Apna Campus — College Management System (Monorepo)
+# APNA NEXUS — Smart Campus Management & Intelligent Operations Platform (PS-01)
 
-> **Enterprise-grade, Autonomous College ERP & Academic Management System** built for Autonomous BPUT Institutions, featuring 14 dedicated role portals, biometric tracking, fee verification, digital clearance, examination cell, and AI assistance.
+> **Smart Campus Management & Intelligent Operations Platform** built for managing campus infrastructure, interactive facility maps, unified maintenance & complaints, labs, hostels, space utilisation, and role-based operations.
 
 ---
 

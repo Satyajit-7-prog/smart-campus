@@ -914,8 +914,6 @@ export default function SuperAdminPortal({ account, onLogout, onSwitchRole }) {
         { label: 'Campus Infrastructure', icon: Building, id: 'campus-infrastructure' },
         { label: 'Maintenance & Complaints', icon: Layers, id: 'maintenance-ops' },
         { label: 'Laboratory Management', icon: FlaskConical, id: 'laboratory-management' },
-        { label: 'Transport Management', icon: Bus, id: 'transport-management' },
-        { label: 'Canteen & Mess Management', icon: Utensils, id: 'canteen-management' },
         { label: 'Hostel & Warden Management', icon: Building, id: 'hostel-management' },
         { label: 'Audit Trail', icon: History, id: 'audit' },
         { label: 'Pending Approvals', icon: FileCheck, id: 'approvals' },
@@ -3189,21 +3187,7 @@ export default function SuperAdminPortal({ account, onLogout, onSwitchRole }) {
             </div>
           )}
 
-          {/* TAB: TRANSPORT MANAGEMENT */}
-          {activeTab === 'transport-management' && (
-            <div style={{ marginTop: '1rem' }}>
-              <TransportManagementModule account={account} />
-            </div>
-          )}
-
-          {/* TAB: CANTEEN & MESS MANAGEMENT */}
-          {activeTab === 'canteen-management' && (
-            <div style={{ marginTop: '1rem' }}>
-              <CanteenManagementModule account={account} />
-            </div>
-          )}
-
-          {/* TAB: LABORATORY MANAGEMENT (SUPER ADMIN GOVERNANCE) */}
+          {/* TAB: SMART INFRASTRUCTURE (MODULE 1) */}
           {activeTab === 'campus-infrastructure' && (
             <div style={{ marginTop: '1rem' }}>
               <SmartInfrastructureConsole account={account} />

@@ -38,7 +38,7 @@ export default function AppHeader({
   onOpenNotifications,
   onViewProfile,
   onOpenDigitalId,
-  portalName = 'Apna Campus',
+  portalName = 'APNA NEXUS',
 }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
@@ -170,9 +170,9 @@ export default function AppHeader({
         </button>
 
         <div className="apna-topbar-brand">
-          <img src="/logo.png" alt="Apna Campus Logo" className="apna-topbar-logo" />
+          <img src="/logo.png" alt="APNA NEXUS Logo" className="apna-topbar-logo" />
           <div className="apna-topbar-brand-info">
-            <span className="apna-topbar-title">APNA CAMPUS</span>
+            <span className="apna-topbar-title">APNA NEXUS</span>
             <span className="apna-topbar-badge">COLLEGE MANAGEMENT ERP</span>
           </div>
         </div>

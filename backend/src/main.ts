@@ -55,7 +55,7 @@ async function bootstrap() {
     res.status(200).json({
       status: 'ok',
       success: true,
-      message: 'Apna Campus (CollegeFlow) NestJS API is operational.',
+      message: 'APNA NEXUS NestJS API is operational.',
       api: '/api',
       docs: '/api/docs',
       timestamp: new Date().toISOString(),
@@ -65,7 +65,7 @@ async function bootstrap() {
     res.status(200).json({
       status: 'ok',
       success: true,
-      message: 'Apna Campus (CollegeFlow) NestJS API is operational.',
+      message: 'APNA NEXUS NestJS API is operational.',
       docs: '/api/docs',
       timestamp: new Date().toISOString(),
     });
@@ -74,7 +74,7 @@ async function bootstrap() {
     res.status(200).json({
       status: 'ok',
       success: true,
-      message: 'Apna Campus (CollegeFlow) NestJS API is healthy.',
+      message: 'APNA NEXUS NestJS API is healthy.',
       timestamp: new Date().toISOString(),
     });
   });
@@ -82,7 +82,7 @@ async function bootstrap() {
     res.status(200).json({
       status: 'ok',
       success: true,
-      message: 'Apna Campus (CollegeFlow) NestJS API is healthy.',
+      message: 'APNA NEXUS NestJS API is healthy.',
       timestamp: new Date().toISOString(),
     });
   });
@@ -138,9 +138,9 @@ async function bootstrap() {
 
   // 5. Swagger API Documentation Setup
   const config = new DocumentBuilder()
-    .setTitle('Apna Campus API')
+    .setTitle('APNA NEXUS API')
     .setDescription(
-      'Comprehensive REST API backend for College Management System, supporting 7 role portals (Student, Faculty, HOD, Admin, Accounts, Warden, Canteen).',
+      'Smart Campus Management & Intelligent Operations Platform (PS-01) REST API.',
     )
     .setVersion('1.0.0')
     .addBearerAuth()
@@ -151,7 +151,7 @@ async function bootstrap() {
 
   const port = process.env.PORT || 4000;
   await app.listen(port, '0.0.0.0');
-  console.log(`🚀 CollegeFlow NestJS Backend is running on: http://localhost:${port}/api`);
+  console.log(`🚀 APNA NEXUS NestJS Backend is running on: http://localhost:${port}/api`);
   console.log(`📚 Swagger Documentation is available at: http://localhost:${port}/api/docs`);
 }
 

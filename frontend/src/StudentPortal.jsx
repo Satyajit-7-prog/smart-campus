@@ -69,6 +69,8 @@ import IDCardPage from './pages/IDCardPage.jsx'
 import BiometricPage from './pages/BiometricPage.jsx'
 import CanteenPage from './pages/CanteenPage.jsx'
 import StudentHostelPage from './pages/StudentHostelPage.jsx'
+import SmartInfrastructureConsole from './components/Infrastructure/SmartInfrastructureConsole.jsx'
+import MaintenanceConsole from './components/Maintenance/MaintenanceConsole.jsx'
 import ClassNotesPage from './pages/ClassNotesPage.jsx'
 import ScholarshipPage from './pages/ScholarshipPage.jsx'
 import BonafidePage from './pages/BonafidePage.jsx'
@@ -135,20 +137,18 @@ const studentNavSections = [
     ]
   },
   {
-    title: 'ACADEMICS',
+    title: 'CAMPUS INFRASTRUCTURE',
     items: [
-      { label: 'Academics', icon: BookOpen, page: 'academics' },
-      { label: 'Timetable', icon: Calendar, page: 'timetable' },
-      { label: 'Online Examination', icon: ClipboardList, page: 'online-exam' },
+      { label: 'Campus Map & Facilities', icon: Building2, page: 'campus-facilities' },
+      { label: 'Report Issue / Maintenance', icon: ClipboardList, page: 'maintenance' },
+      { label: 'Hostel Residence', icon: Building2, page: 'hostel' },
     ]
   },
   {
-    title: 'CAMPUS',
+    title: 'SPACE & SCHEDULES',
     items: [
-      { label: 'Hostel Residence', icon: Building2, page: 'hostel' },
-      { label: 'Library', icon: LibraryBig, page: 'library' },
-      { label: 'Self Development & Placement', icon: TrendingUp, page: 'placement' },
-      { label: 'Internship', icon: Briefcase, page: 'internship' },
+      { label: 'Timetable', icon: Calendar, page: 'timetable' },
+      { label: 'Academics', icon: BookOpen, page: 'academics' },
     ]
   },
   {
@@ -156,13 +156,6 @@ const studentNavSections = [
     items: [
       { label: 'Grievance Redressal', icon: ShieldCheck, page: 'grievance-redressal' },
       { label: 'Feedback/Appraisal/Survey', icon: ChatBubbleIcon, page: 'feedback' },
-    ]
-  },
-  {
-    title: 'SCHOLARSHIP AND BONAFIDE CERTIFICATES',
-    items: [
-      { label: 'Apply Scholarship', icon: Award, page: 'apply-scholarship' },
-      { label: 'Apply Bonafide Certificate', icon: FileCheck, page: 'bonafide' },
     ]
   }
 ];
@@ -1025,6 +1018,8 @@ function StudentPortal({ account, onLogout }) {
                 )}
               {activePage === 'class-notes' && <ClassNotesPage account={studentAccount || account} />}
               {activePage === 'marks' && <MarksPage initialRole="student" account={studentAccount || account} />}
+              {activePage === 'campus-facilities' && <SmartInfrastructureConsole account={studentAccount || account} />}
+              {activePage === 'maintenance' && <MaintenanceConsole account={studentAccount || account} initialTab="tickets" />}
               {activePage === 'hostel' && <StudentHostelPage defaultTab="room-maintenance" account={studentAccount || account} />}
               {activePage === 'gate-pass' && <StudentHostelPage defaultTab="gate-pass" account={studentAccount || account} />}
               {activePage === 'food-feedback' && <StudentHostelPage defaultTab="food-feedback" account={studentAccount || account} />}

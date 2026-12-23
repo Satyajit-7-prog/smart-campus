@@ -14,7 +14,7 @@ import { useAccessibility } from '../../context/AccessibilityContext.jsx';
 
 export default function AppLayout({
   account,
-  portalName = 'Apna Campus',
+  portalName = 'APNA NEXUS',
   portalSubtitle = 'Autonomous Higher Education',
   portalHomeTab = 'dashboard',
   navSections = [],

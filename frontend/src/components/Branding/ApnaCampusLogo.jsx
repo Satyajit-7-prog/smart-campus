@@ -8,7 +8,7 @@ import ApnaCampusSymbol from './ApnaCampusSymbol';
 export default function ApnaCampusLogo({
   symbolSize = 34,
   theme = 'dark', // 'dark' (for white backgrounds) or 'light' (for dark navy headers)
-  subtitle = 'Autonomous College Management System',
+  subtitle = 'Smart Campus Operations Platform',
   className = '',
   style = {},
 }) {
@@ -39,7 +39,7 @@ export default function ApnaCampusLogo({
             gap: '4px',
           }}
         >
-          APNA <span style={{ color: '#2563eb' }}>CAMPUS</span>
+          APNA <span style={{ color: '#2563eb' }}>NEXUS</span>
         </span>
         {subtitle && (
           <span

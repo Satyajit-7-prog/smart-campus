@@ -14,7 +14,7 @@ export default function ApnaCampusLogo({ size = 36, className = '', style = {}, 
     >
       <img
         src="/logo.png"
-        alt="Apna Campus Logo"
+        alt="APNA NEXUS Logo"
         style={{
           height: typeof size === 'number' ? `${size}px` : size,
           width: 'auto',
@@ -25,7 +25,7 @@ export default function ApnaCampusLogo({ size = 36, className = '', style = {}, 
       />
       {showText && (
         <span style={{ fontWeight: 800, fontSize: '1.05rem', color: '#0f172a', letterSpacing: '-0.02em' }}>
-          Apna Campus
+          APNA NEXUS
         </span>
       )}
     </span>

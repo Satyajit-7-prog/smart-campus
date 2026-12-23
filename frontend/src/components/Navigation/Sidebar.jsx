@@ -17,7 +17,7 @@ const SECTION_STORAGE_KEY = 'apna_sidebar_collapsed_sections';
  * Auto-expands active section on tab change.
  */
 export default function Sidebar({
-  portalName = 'Apna Campus',
+  portalName = 'APNA NEXUS',
   portalSubtitle = 'Autonomous Higher Education',
   portalHomeTab = 'dashboard',
   navSections = [],

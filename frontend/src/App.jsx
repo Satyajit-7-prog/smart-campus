@@ -776,32 +776,12 @@ function App() {
       portal = <HodPortal account={account} onLogout={handleLogout} />
     } else if (account.role === 'faculty') {
       portal = <FacultyPortal account={account} onLogout={handleLogout} />
-    } else if (account.role === 'accounts') {
-      portal = <AccountsPortal account={account} onLogout={handleLogout} />
-    } else if (account.role === 'scholarship') {
-      portal = <ScholarshipPortal account={account} onLogout={handleLogout} />
-    } else if (account.role === 'exam_cell') {
-      portal = <ExamCellPortal account={account} onLogout={handleLogout} />
-    } else if (account.role === 'library') {
-      portal = <LibraryPortal account={account} onLogout={handleLogout} />
     } else if (account.role === 'warden' || account.role === 'hostel' || account.role === 'hostel_admin') {
       portal = <HostelPortal account={account} onLogout={handleLogout} />
-    } else if (account.role === 'transport') {
-      portal = <TransportPortal account={account} onLogout={handleLogout} />
-    } else if (account.role === 'placement') {
-      portal = <PlacementPortal account={account} onLogout={handleLogout} />
     } else if (account.role === 'staff' || account.role === 'technician' || account.role === 'lab_assistant' || account.role === 'lab_incharge' || account.role === 'lab_staff') {
       portal = <StaffPortal account={account} onLogout={handleLogout} />
-    } else if (account.role === 'canteen') {
-      portal = <CanteenPortal account={account} onLogout={handleLogout} />
-    } else if (account.role === 'mess_manager' || account.role === 'mess') {
-      portal = <MessManagerPortal account={account} onLogout={handleLogout} />
-    } else if (account.role === 'campus_operations') {
+    } else if (account.role === 'campus_operations' || account.role === 'maintenance') {
       portal = <CampusOperationsPortal account={account} onLogout={handleLogout} />
-    } else if (account.role === 'security' || account.role === 'security_guard') {
-      portal = <SecurityPortal account={account} onLogout={handleLogout} />
-    } else if (account.role === 'admissions') {
-      portal = <AdmissionsPortal account={account} onLogout={handleLogout} />
     } else if (account.role === 'student') {
       portal = <StudentPortal account={account} onLogout={handleLogout} />
     }
@@ -809,7 +789,6 @@ function App() {
     if (portal) {
       return (
         <ErrorBoundary>
-          <UniversalWhatsAppLauncher account={account} hideTrigger={true} />
           <ApnaAIChatbot account={account} hideTrigger={true} />
           <UnifiedFloatingAssistant account={account} />
           <CalendarReminderModal account={account} />
@@ -862,7 +841,7 @@ function App() {
                   <ApnaCampusSymbol size={36} />
                 </div>
                 <div className="erp-brand-titles">
-                  <span className="erp-brand-name">APNA CAMPUS</span>
+                  <span className="erp-brand-name">APNA NEXUS</span>
                   <span className="erp-brand-tagline">AUTONOMOUS HIGHER EDUCATION PORTAL</span>
                 </div>
               </div>
@@ -1034,7 +1013,7 @@ function App() {
             <div className="erp-card-brand-header" style={{ marginBottom: '18px' }}>
               <div>
                 <h2 className="erp-card-title">Welcome Back</h2>
-                <p className="erp-card-subtitle">Sign in to your Apna Campus account</p>
+                <p className="erp-card-subtitle">Sign in to your APNA NEXUS account</p>
               </div>
             </div>
 
@@ -1209,7 +1188,7 @@ function App() {
                 <a href="#contact" onClick={(e) => e.preventDefault()}>Contact</a>
               </div>
               <p className="erp-footer-copyright">
-                © 2026 Apna Campus
+                © 2026 APNA NEXUS
               </p>
             </footer>
           </div>
@@ -1264,9 +1243,9 @@ function Dashboard({ account, onLogout }) {
   return (
     <main className="dashboard-page">
       <header className="dashboard-header">
-        <a className="dashboard-brand" href="#home" aria-label="Apna Campus">
+        <a className="dashboard-brand" href="#home" aria-label="APNA NEXUS">
           <GiftMark size={36} />
-          <span>APNA CAMPUS</span>
+          <span>APNA NEXUS</span>
         </a>
       </header>
 
@@ -1379,7 +1358,7 @@ function GiftMark({ size = 34 }) {
   return (
     <img
       src="/logo.png"
-      alt="Apna Campus Logo"
+      alt="APNA NEXUS Logo"
       className="apna-campus-logo-img"
       style={{
         height: `${size}px`,

@@ -1496,7 +1496,7 @@ export default function AdminPortal({ account, onLogout, onSwitchRole, initialTa
     {
       title: 'EXAMINATION & EVALUATION',
       items: [
-        { id: 'exam-cell', label: 'Exam Schedules & Dates', icon: FileCheck },
+        // Non-PS-01 tabs removed (exam-cell, security, canteen, transport, placements)
         { id: 'marking-scheme', label: 'Marking Schemes', icon: CheckCircle2 },
         { id: 'marks', label: 'Continuous Assessment', icon: BarChart2 },
         { id: 'academic-performance', label: 'Result Moderation', icon: Award },
@@ -1508,8 +1508,7 @@ export default function AdminPortal({ account, onLogout, onSwitchRole, initialTa
       items: [
         { id: 'hod', label: 'Department HODs', icon: Shield },
         { id: 'wardens', label: 'Hostel Wardens', icon: Home },
-        { id: 'security', label: 'Gate & Security', icon: ShieldCheck },
-        { id: 'canteen', label: 'Canteen Staff', icon: Utensils },
+
         { id: 'other-members', label: 'Other Staff & Ops', icon: Wrench },
       ]
     },
@@ -1523,11 +1522,10 @@ export default function AdminPortal({ account, onLogout, onSwitchRole, initialTa
       title: 'FINANCE & SERVICES',
       items: [
         { id: 'accounts-fees', label: 'Accounts & Fees', icon: CreditCard },
-        { id: 'transport-management', label: 'Transport Management', icon: Bus },
-        { id: 'canteen-management', label: 'Canteen & Mess Directorate', icon: Utensils },
+
         { id: 'hostel-management', label: 'Hostel & Residential Life', icon: Building },
         { id: 'documents', label: 'Student Documents', icon: FileText },
-        { id: 'placements', label: 'Training & Placement', icon: TrendingUp },
+
         { id: 'ai-complaints', label: 'Grievance Intelligence', icon: AlertCircle },
       ]
     },
@@ -1670,7 +1668,7 @@ export default function AdminPortal({ account, onLogout, onSwitchRole, initialTa
                 Admission Successful
               </div>
               <h2 style={{ color: '#f8fafc', fontSize: '22px', fontWeight: 800, margin: '0 0 6px', fontFamily: "'Outfit', sans-serif" }}>
-                Welcome to Apna Campus
+                Welcome to APNA NEXUS
               </h2>
               <p style={{ color: '#94a3b8', fontSize: '13px', margin: 0 }}>
                 Student admission confirmed. Share these login credentials with the student.
@@ -3371,7 +3369,7 @@ export default function AdminPortal({ account, onLogout, onSwitchRole, initialTa
                   onClick={async () => {
                     try {
                       await api.saveAdminSettings({
-                        INSTITUTION_NAME: 'Apna Campus, Bhubaneswar',
+                        INSTITUTION_NAME: 'APNA NEXUS',
                         AFFILIATING_UNIVERSITY: 'Biju Patnaik University of Technology (BPUT)',
                         ACADEMIC_YEAR: '2026-27',
                         AUTONOMOUS_PASS_MARK: '40',
@@ -3391,7 +3389,7 @@ export default function AdminPortal({ account, onLogout, onSwitchRole, initialTa
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                   <div className="admin-form-group">
                     <label>Institution Name</label>
-                    <input type="text" className="admin-form-input" defaultValue="Apna Campus, Bhubaneswar" />
+                    <input type="text" className="admin-form-input" defaultValue="APNA NEXUS" />
                   </div>
                   <div className="admin-form-group">
                     <label>Affiliating University</label>

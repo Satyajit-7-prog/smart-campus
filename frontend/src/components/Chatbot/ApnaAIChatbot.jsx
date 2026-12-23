@@ -606,11 +606,11 @@ export default function ApnaAIChatbot({ account = null, activeTab = '', hideTrig
           <header className="apna-ai-header">
             <div className="apna-ai-header-brand">
               <div className="apna-ai-logo-wrap">
-                <img src="/logo.png" alt="Apna Campus Logo" />
+                <img src="/logo.png" alt="APNA NEXUS Logo" />
               </div>
               <div className="apna-ai-header-titles">
                 <h3>
-                  Apna AI Assistant <Sparkles size={14} color="#60a5fa" />
+                  APNA NEXUS AI <Sparkles size={14} color="#60a5fa" />
                 </h3>
                 <p>
                   <span className="apna-ai-status-indicator" /> Live Campus OS • {userRole.toUpperCase()}
@@ -663,7 +663,7 @@ export default function ApnaAIChatbot({ account = null, activeTab = '', hideTrig
           <div className="apna-ai-messages-container">
             {messages.length === 0 ? (
               <div className="apna-ai-welcome-card">
-                <h4>👋 Welcome to Apna AI Assistant</h4>
+                <h4>👋 Welcome to APNA NEXUS AI</h4>
                 <p>
                   I am connected directly to the Apna Campus database and ERP workflows. Ask me questions about attendance, marks approval, student records, or reports!
                 </p>
